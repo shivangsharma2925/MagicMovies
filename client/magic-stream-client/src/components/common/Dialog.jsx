@@ -53,7 +53,7 @@ export default function Dialog({
   // Remember who opened the dialog. Read during the first render, because a child with
   // autoFocus moves focus into the dialog before the effect below runs.
   const [opener] = useState(() => document.activeElement);
-  console.log(hideTitle);
+
   useEffect(() => {
     // Remove the overflow of the parent so that scrolling does not scroll the parent
     const panel = panelRef.current;
