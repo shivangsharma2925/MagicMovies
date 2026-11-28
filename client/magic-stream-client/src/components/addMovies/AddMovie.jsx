@@ -113,6 +113,8 @@ const AddMovie = () => {
       return mergeBufferedJobMessages(res.data, bufferedMessages);
     },
 
+    enabled: auth && auth.role === "ADMIN",
+
     staleTime: 1000 * 60,
 
     refetchOnWindowFocus: false,
@@ -250,6 +252,14 @@ const AddMovie = () => {
 
     addMovieMutation.mutate(imdbId);
   };
+  
+  if (!auth || auth.role !== "ADMIN") {
+    return (
+      <div className="container text-center text-white mt-4">
+        <h4>You don't have access to this functionality!</h4>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -267,14 +277,6 @@ const AddMovie = () => {
     );
   }
 
-  if (!auth || auth.role !== "ADMIN") {
-    return (
-      <div className="container text-center text-white mt-4">
-        <h4>You don't have access to this functionality!</h4>
-      </div>
-    );
-  }
-
   const totalPages = Math.ceil(jobs.length / JOBS_PER_PAGE);
   const paginatedJobs = jobs.slice(
     (currentPage - 1) * JOBS_PER_PAGE,
@@ -282,7 +284,7 @@ const AddMovie = () => {
   );
 
   return (
-    <div className="container mt-4">
+    <div className="container mt-4 mb-4">
       <PageTitle title="Add Movies" />
 
       <h2 className="queue-page-title">Add Movie</h2>

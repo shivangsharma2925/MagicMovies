@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal } from "react-bootstrap";
+import Dialog from "../components/common/Dialog";
 import useAxiosPrivate from "../hook/UseAxiosPrivate";
 import "../styling/AI_related.css";
 
@@ -95,6 +95,7 @@ const AskAiBtn = ({ onAdded }) => {
   return (
     <>
       <button
+        type="button"
         className="btn-ask-ai"
         onClick={(e) => {
           e.preventDefault();
@@ -104,22 +105,37 @@ const AskAiBtn = ({ onAdded }) => {
         <span className="ask-ai-icon">✦</span> Ask AI
       </button>
 
-      <Modal show={show} onHide={handleClose} centered className="ai-modal">
-        <Modal.Body className="ai-modal-body">
-          {/* Header */}
-          <div className="ai-modal-header">
-            <div className="ai-modal-title">
-              <span className="ask-ai-icon">✦</span> AI Movie(s) Finder
-            </div>
-            <button className="ai-modal-close" onClick={handleClose}>
-              ×
-            </button>
-          </div>
-          <p className="ai-modal-sub">
-            Describe the movies you want and AI will find the movie details for
-            you.
-          </p>
-
+      {show && (
+        <Dialog
+          title="AI Movie(s) Finder"
+          subtitle="Describe the movies you want and AI will find the movie details for you."
+          size="md"
+          className="ai-dialog"
+          media={
+            <span className="dlg-icon ai-dlg-icon" aria-hidden="true">
+              ✦
+            </span>
+          }
+          onRequestClose={handleClose}
+          footer={
+            result?.ids?.length > 0 && (
+              <>
+                <div className="dlg-spacer" />
+                <button type="button" className="dlg-btn dlg-btn-ghost" onClick={handleClose}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="dlg-btn dlg-btn-primary"
+                  onClick={handleUseIds}
+                  disabled={loading}
+                >
+                  Add {result.ids.length > 1 ? `these ${result.ids.length} movies` : "this movie"} →
+                </button>
+              </>
+            )
+          }
+        >
           {/* Examples */}
           {showExamples && (
             <div id="example-section">
@@ -127,6 +143,7 @@ const AskAiBtn = ({ onAdded }) => {
               <div className="ai-examples">
                 {EXAMPLES.map((ex) => (
                   <button
+                    type="button"
                     key={ex}
                     className="ai-example-chip"
                     onClick={() => setPrompt(ex)}
@@ -142,6 +159,7 @@ const AskAiBtn = ({ onAdded }) => {
           <textarea
             className="ai-prompt-input"
             rows={3}
+            aria-label="Describe the movies you want"
             placeholder="e.g. Give me details for the Mission Impossible series..."
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -154,6 +172,7 @@ const AskAiBtn = ({ onAdded }) => {
 
           {/* Generate button */}
           <button
+            type="button"
             className="btn-ai-generate"
             onClick={handleGenerate}
             disabled={loading || !prompt.trim()}
@@ -176,10 +195,10 @@ const AskAiBtn = ({ onAdded }) => {
 
           {/* Result */}
           {result?.ids && (
-            <div className="ai-result-box">
+            <div className="ai-result-box" aria-live="polite">
               <p className="ai-section-label">
                 Found {result.ids.length} movie
-                {result.ids.length > 1 ? "s" : ""}
+                {result.ids.length !== 1 ? "s" : ""}
               </p>
               <div className="ai-movie-list">
                 {result.ids.map((id) => (
@@ -193,7 +212,7 @@ const AskAiBtn = ({ onAdded }) => {
                     <div className="d-flex">
                       <span className="ai-id-pill">
                         <a
-                          href={`https://www.google.com/search?q=site%3Aimdb.com%2Ftitle%2F+${id.movie_name}+${id.year}&btnI=1`}
+                          href={`https://www.google.com/search?q=${encodeURIComponent(`site:imdb.com/title/ ${id.movie_name} ${id.year ?? ""}`)}&btnI=1`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="ai-verify-link"
@@ -207,7 +226,7 @@ const AskAiBtn = ({ onAdded }) => {
                         onClick={() =>
                           setResult((prev) => ({
                             ...prev,
-                            ids: result.ids.filter(
+                            ids: prev.ids.filter(
                               (_id) => _id.movie_name !== id.movie_name,
                             ),
                           }))
@@ -219,34 +238,27 @@ const AskAiBtn = ({ onAdded }) => {
                     </div>
                   </div>
                 ))}
-                <div className="ai-context-box">
-                  Not Satisfied ? Try adding more Context like
-                  <em> Year, Genre, Cast, etc</em>
-                </div>
               </div>
-              <button
-                className="btn-ai-use"
-                onClick={handleUseIds}
-                disabled={loading || !result?.ids?.length}
-              >
-                {loading ? "Adding..." : "Add these movies →"}
-              </button>
+              <div className="ai-context-box">
+                Not Satisfied ? Try adding more Context like
+                <em> Year, Genre, Cast, etc</em>
+              </div>
             </div>
           )}
 
           {result?.error && (
-            <div className="ai-error-box">
+            <div className="ai-error-box" role="alert">
               Uh oh — couldn't find valid movie details. Try rephrasing, e.g.{" "}
               <em>"IMDB IDs for the Avengers movies"</em>.
             </div>
           )}
           {result?.addError && (
-            <div className="ai-error-box">
+            <div className="ai-error-box" role="alert">
               Could not add the selected movies. Please try again.
             </div>
           )}
-        </Modal.Body>
-      </Modal>
+        </Dialog>
+      )}
     </>
   );
 };

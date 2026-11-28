@@ -112,7 +112,7 @@ export default function HeroSection({ movies }) {
             className={`hero-dot ${i === current ? "active" : ""}`}
             onClick={() => {
               goTo(i);
-              startTimer();
+              startTimer(featured.length);
             }}
           />
         ))}

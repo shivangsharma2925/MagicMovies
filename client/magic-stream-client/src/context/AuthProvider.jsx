@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(async () => {
     try {
-      await api.post("/logout", { user_id: auth?.user_id });
+      await api.post("/logout"); // server identifies the session from the httpOnly cookie
     } catch (err) {
       console.error("Logout error:", err);
     } finally {

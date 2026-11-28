@@ -1,26 +1,37 @@
-import { ListGroup, Image } from "react-bootstrap";
-
-const SuggestionsDropdown = ({ suggestions, onSuggestionClick }) => {
+/**
+ * Title suggestions shown under the search input.
+ * Rendered as a listbox so the arrow keys in the input can move through it
+ * (activeIndex + idPrefix are driven by the search dialog).
+ */
+const SuggestionsDropdown = ({
+  suggestions,
+  onSuggestionClick,
+  activeIndex = -1,
+  idPrefix = "suggestion",
+  onHover,
+}) => {
   if (!suggestions?.length) return null;
 
   return (
-    <div className="suggestions-dropdown">
-      {suggestions.map((movie) => (
-        <div
+    <ul className="suggestions-dropdown" role="listbox" id={`${idPrefix}-list`} aria-label="Suggestions">
+      {suggestions.map((movie, i) => (
+        <li
           key={movie.imdb_id}
-          onClick={() => onSuggestionClick(movie.title)}
-          className="suggestion-item"
+          id={`${idPrefix}-${i}`}
+          role="option"
+          aria-selected={i === activeIndex}
+          className={`suggestion-item ${i === activeIndex ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            onSuggestionClick(movie.title);
+          }}
+          onMouseEnter={() => onHover?.(i)}
         >
-          <img
-            src={movie.poster_path}
-            alt={movie.title}
-            className="suggestion-poster"
-          />
-
+          <img src={movie.poster_path} alt="" className="suggestion-poster" loading="lazy" />
           <span className="suggestion-title">{movie.title}</span>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 

@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -29,14 +30,59 @@ type UserController struct {
 	db         *database.MongoDB
 	dbLogger   *dblogger.DBLogger
 	otpService *services.OTPService
+	sessions   *services.SessionService
 }
 
-func NewUserController(db *database.MongoDB, dbLogger *dblogger.DBLogger, otpService *services.OTPService) *UserController {
+func NewUserController(db *database.MongoDB, dbLogger *dblogger.DBLogger, otpService *services.OTPService, sessions *services.SessionService) *UserController {
 	return &UserController{
 		db:         db,
 		dbLogger:   dbLogger,
 		otpService: otpService,
+		sessions:   sessions,
 	}
+}
+
+// recordLogin stores the sign-in time (and keeps the previous one so the user can spot
+// sign-ins they don't recognise). Failure is logged but never blocks the login.
+func (uc *UserController) recordLogin(user *models.User) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	now := time.Now().UTC()
+	set := bson.M{"last_login_at": now}
+	if user.LastLoginAt != nil {
+		set["previous_login_at"] = *user.LastLoginAt
+	}
+	if _, err := uc.db.Collection("users").UpdateOne(ctx, bson.M{"user_id": user.UserID}, bson.M{"$set": set}); err != nil {
+		uc.dbLogger.Alerts("ERROR", "Unable to record login time", gin.H{
+			"endpoint": "recordLogin",
+			"user_id":  user.UserID,
+			"error":    err.Error(),
+		})
+		return
+	}
+	user.PreviousLoginAt = user.LastLoginAt
+	user.LastLoginAt = &now
+}
+
+// startSession creates a new server-side session for the user and sets the auth cookies.
+func (uc *UserController) startSession(c *gin.Context, user models.User) error {
+	ctx, cancel := context.WithTimeout(c, 10*time.Second)
+	defer cancel()
+
+	sessionID := services.NewSessionID()
+
+	accessToken, refreshToken, err := utilities.GenerateAllTokens(user.Email, user.FirstName, user.LastName, user.Role, user.UserID, sessionID)
+	if err != nil {
+		return err
+	}
+
+	if err := uc.sessions.Create(ctx, sessionID, user.UserID, refreshToken, c.ClientIP(), c.Request.UserAgent()); err != nil {
+		return err
+	}
+
+	setAuthCookies(c, accessToken, refreshToken)
+	return nil
 }
 
 func (uc *UserController) RegisterUser(c *gin.Context) {
@@ -84,19 +130,12 @@ func (uc *UserController) RegisterUser(c *gin.Context) {
 		return
 	}
 
-	adminDowngraded := false
-	if user.Role == "ADMIN" {
-		if user.AdminPassword != os.Getenv("ADMIN_PASSWORD") {
-			user.Role = "USER"
-			adminDowngraded = true
-		}
-	}
-
 	user.UserID = primitive.NewObjectID().Hex()
 	user.Password = hashedPassword
 	user.CreatedAt = time.Now()
 	user.UpdatedAt = time.Now()
 	user.IsVerified = false
+	user.Role = "USER"
 	if len(user.FirstName) > 0 {
 		user.FirstName = strings.ToUpper(user.FirstName[:1]) + user.FirstName[1:]
 	}
@@ -166,14 +205,6 @@ func (uc *UserController) RegisterUser(c *gin.Context) {
 		verificationMessage = "Account created successfully, but verification email could not be sent."
 	}
 
-	if adminDowngraded {
-		c.JSON(http.StatusCreated, gin.H{
-			"message": fmt.Sprintf("%s Admin access revoked since Admin Password was incorrect.", verificationMessage),
-			"user_id": user.UserID,
-		})
-		return
-	}
-
 	c.JSON(http.StatusCreated, gin.H{
 		"message": verificationMessage,
 		"user_id": user.UserID,
@@ -222,20 +253,10 @@ func (uc *UserController) LoginUser(c *gin.Context) {
 		return
 	}
 
-	token, refreshToken, err := utilities.GenerateAllTokens(user.Email, user.FirstName, user.LastName, user.Role, user.UserID)
-	if err != nil {
-		uc.dbLogger.Alerts("ERROR", "Token generation failed", gin.H{
-			"endpoint": "/LoginUser",
-			"user_id":  user.UserID,
-			"error":    err.Error(),
-		})
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error"})
-		return
-	}
+	uc.recordLogin(&user)
 
-	err = uc.UpdateAllTokens(user.UserID, refreshToken, c)
-	if err != nil {
-		uc.dbLogger.Alerts("ERROR", "Token update failed", gin.H{
+	if err := uc.startSession(c, user); err != nil {
+		uc.dbLogger.Alerts("ERROR", "Session creation failed", gin.H{
 			"endpoint": "/LoginUser",
 			"user_id":  user.UserID,
 			"error":    err.Error(),
@@ -249,89 +270,83 @@ func (uc *UserController) LoginUser(c *gin.Context) {
 		"user_id":  user.UserID,
 	})
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "access_token",
-		Value:    token,
-		Path:     "/",
-		MaxAge:   1800,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
-
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "refresh_token",
-		Value:    refreshToken,
-		Path:     "/",
-		MaxAge:   24 * 60 * 60,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
-
-	c.JSON(http.StatusOK, models.UserResponse{
-		Email:           user.Email,
-		UserId:          user.UserID,
-		FirstName:       user.FirstName,
-		LastName:        user.LastName,
-		Role:            user.Role,
-		FavouriteGenres: user.FavouriteGenres,
-	})
+	c.JSON(http.StatusOK, models.NewUserResponse(user))
 }
 
+// LogoutHandler revokes the session held by this browser. The session is identified only
+// from the signed cookies, never from the request body, so nobody can log out another user.
+// It always clears the cookies and returns 200, even if the tokens are expired or missing.
 func (uc *UserController) LogoutHandler(c *gin.Context) {
-	// Clear the access_token cookie
+	ctx, cancel := context.WithTimeout(c, 10*time.Second)
+	defer cancel()
 
-	var UserLogout struct {
-		UserId string `json:"user_id"`
+	sessionID, userID := "", ""
+
+	if rt, err := c.Cookie("refresh_token"); err == nil && rt != "" {
+		if claims, err := utilities.ParseRefreshTokenForLogout(rt); err == nil {
+			sessionID, userID = claims.ID, claims.UserId
+		}
 	}
 
-	err := c.ShouldBindJSON(&UserLogout)
+	if sessionID == "" {
+		if at, err := c.Cookie("access_token"); err == nil && at != "" {
+			if claims, err := utilities.ParseAccessTokenForLogout(at); err == nil {
+				sessionID, userID = claims.SessionId, claims.UserId
+			}
+		}
+	}
+
+	if sessionID != "" {
+		if err := uc.sessions.Revoke(ctx, sessionID, userID); err != nil {
+			uc.dbLogger.Alerts("ERROR", "Error revoking session on logout", gin.H{
+				"endpoint": "/LogoutHandler",
+				"user_id":  userID,
+				"error":    err.Error(),
+			})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Error logging out"})
+			return
+		}
+
+		uc.dbLogger.Log("ACCOUNT", "User logged out successfully", gin.H{
+			"endpoint": "/LogoutHandler",
+			"user_id":  userID,
+		})
+	}
+
+	clearAuthCookies(c)
+	c.JSON(http.StatusOK, gin.H{"message": "Logged out successfully"})
+}
+
+// LogoutAllHandler revokes every session of the logged-in user ("log out from all devices").
+func (uc *UserController) LogoutAllHandler(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c, 10*time.Second)
+	defer cancel()
+
+	userID, err := utilities.GetUserIdfromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
 
-	err = uc.UpdateAllTokens(UserLogout.UserId, "", c) // Clear tokens in the database
-
-	// Optionally, you can also remove the user session from the database if needed
-
+	revoked, err := uc.sessions.RevokeAllForUser(ctx, userID)
 	if err != nil {
-		uc.dbLogger.Alerts("ERROR", "Error logging out", gin.H{
-			"endpoint": "/LogoutHandler",
-			"user_id":  UserLogout.UserId,
+		uc.dbLogger.Alerts("ERROR", "Error revoking all sessions", gin.H{
+			"endpoint": "/LogoutAllHandler",
+			"user_id":  userID,
 			"error":    err.Error(),
 		})
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error logging out"})
 		return
 	}
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "access_token",
-		Value:    "",
-		Path:     "/",
-		MaxAge:   -1,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
+	uc.dbLogger.Log("ACCOUNT", "User logged out of all devices", gin.H{
+		"endpoint": "/LogoutAllHandler",
+		"user_id":  userID,
+		"sessions": revoked,
 	})
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "refresh_token",
-		Value:    "",
-		Path:     "/",
-		MaxAge:   -1,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
-
-	uc.dbLogger.Log("ACCOUNT", "User logged out successfully", gin.H{
-		"endpoint": "/LogoutHandler",
-		"user_id":  UserLogout.UserId,
-	})
-
-	c.JSON(http.StatusOK, gin.H{"message": "Logged out successfully"})
+	clearAuthCookies(c)
+	c.JSON(http.StatusOK, gin.H{"message": "Logged out of all devices"})
 }
 
 func (uc *UserController) DeleteAccount(c *gin.Context) {
@@ -418,6 +433,46 @@ func (uc *UserController) DeleteAccount(c *gin.Context) {
 		return
 	}
 
+	// Delete the user's watch history.
+	_, err = uc.db.Collection("watch_history").DeleteMany(ctx, bson.M{"user_id": userId})
+	if err != nil {
+		uc.dbLogger.Alerts("ACCOUNT", "Unable to delete user watch history", gin.H{
+			"endpoint": "/DeleteAccount",
+			"user_id":  userId,
+			"error":    err.Error(),
+		},
+		)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to delete account data",
+		})
+		return
+	}
+
+	// Delete the user's reviews and refresh the community rating of the movies they rated.
+	if err = services.NewReviewService(uc.db).DeleteAllByUser(ctx, userId); err != nil {
+		uc.dbLogger.Alerts("ACCOUNT", "Unable to delete user reviews", gin.H{
+			"endpoint": "/DeleteAccount",
+			"user_id":  userId,
+			"error":    err.Error(),
+		},
+		)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to delete account data",
+		})
+		return
+	}
+
+	// Delete the user's avatar image(s).
+	if _, err = uc.db.Collection("avatars").DeleteMany(ctx, bson.M{"user_id": userId}); err != nil {
+		uc.dbLogger.Alerts("ACCOUNT", "Unable to delete user avatar", gin.H{
+			"endpoint": "/DeleteAccount",
+			"user_id":  userId,
+			"error":    err.Error(),
+		})
+	}
+
 	// Delete the user record last.
 	result, err := usercollection.DeleteOne(ctx, bson.M{"user_id": userId})
 	if err != nil {
@@ -441,10 +496,16 @@ func (uc *UserController) DeleteAccount(c *gin.Context) {
 		return
 	}
 
-	// Remove refresh and access token cookie.
-	c.SetCookie("refresh_token", "", -1, "/", "", true, true)
+	// End every session of the deleted account and remove this browser's cookies.
+	if _, err := uc.sessions.RevokeAllForUser(ctx, userId); err != nil {
+		uc.dbLogger.Alerts("ERROR", "Session revocation failed after account deletion", gin.H{
+			"endpoint": "/DeleteAccount",
+			"user_id":  userId,
+			"error":    err.Error(),
+		})
+	}
 
-	c.SetCookie("access_token", "", -1, "/", "", true, true)
+	clearAuthCookies(c)
 
 	err = uc.otpService.DeleteVerificationOTP(ctx, userId)
 	if err != nil {
@@ -558,20 +619,10 @@ func (uc *UserController) VerifyEmail(c *gin.Context) {
 		return
 	}
 
-	token, refreshToken, err := utilities.GenerateAllTokens(user.Email, user.FirstName, user.LastName, user.Role, user.UserID)
-	if err != nil {
-		uc.dbLogger.Alerts("ERROR", "Token generation failed", gin.H{
-			"endpoint": "/VerifyEmail",
-			"user_id":  user.UserID,
-			"error":    err.Error(),
-		})
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error"})
-		return
-	}
+	uc.recordLogin(&user)
 
-	err = uc.UpdateAllTokens(user.UserID, refreshToken, c)
-	if err != nil {
-		uc.dbLogger.Alerts("ERROR", "Token update failed", gin.H{
+	if err := uc.startSession(c, user); err != nil {
+		uc.dbLogger.Alerts("ERROR", "Session creation failed", gin.H{
 			"endpoint": "/VerifyEmail",
 			"user_id":  user.UserID,
 			"error":    err.Error(),
@@ -585,36 +636,9 @@ func (uc *UserController) VerifyEmail(c *gin.Context) {
 		"user_id":  user.UserID,
 	})
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "access_token",
-		Value:    token,
-		Path:     "/",
-		MaxAge:   1800,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
-
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "refresh_token",
-		Value:    refreshToken,
-		Path:     "/",
-		MaxAge:   24 * 60 * 60,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
-
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Email verified successfully",
-		"user": models.UserResponse{
-			Email:           user.Email,
-			UserId:          user.UserID,
-			FirstName:       user.FirstName,
-			LastName:        user.LastName,
-			Role:            user.Role,
-			FavouriteGenres: user.FavouriteGenres,
-		},
+		"user": models.NewUserResponse(user),
 	})
 }
 
@@ -821,12 +845,20 @@ func (uc *UserController) ResetPassword(c *gin.Context) {
 		return
 	}
 
+	// Same rule as registration (min=6); bcrypt cannot hash more than 72 bytes.
+	if len(req.UpdatedPassword) < 6 || len(req.UpdatedPassword) > 10 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Password must be between 6 and 10 characters",
+		})
+		return
+	}
+
 	userId, err := uc.otpService.GetResetPasswordToken(ctx, req.Token)
 	if err != nil {
+		// The reset token is never logged: anyone reading the logs could use it.
 		uc.dbLogger.Alerts("ERROR", "Error in retrieving reset password token from redis", gin.H{
 			"error":    err.Error(),
 			"endpoint": "/ResetPassword",
-			"token":    req.Token,
 		})
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid or expired token",
@@ -839,6 +871,7 @@ func (uc *UserController) ResetPassword(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Something went wrong",
 		})
+		return
 	}
 
 	userCollection := uc.db.Collection("users")
@@ -856,7 +889,7 @@ func (uc *UserController) ResetPassword(c *gin.Context) {
 		uc.dbLogger.Alerts("ERROR", "Error in updating the password", gin.H{
 			"error":    err.Error(),
 			"endpoint": "/ResetPassword",
-			"token":    req.Token,
+			"user_id":  userId,
 		})
 
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to reset password"})
@@ -868,7 +901,17 @@ func (uc *UserController) ResetPassword(c *gin.Context) {
 		uc.dbLogger.Alerts("ERROR", "Error in deleting reset password token from redis", gin.H{
 			"error":    err.Error(),
 			"endpoint": "/ResetPassword",
-			"token":    req.Token,
+			"user_id":  userId,
+		})
+	}
+
+	// A password reset logs out the account from everywhere, so anyone who had a stolen
+	// session (or knew the old password) loses access immediately.
+	if _, err = uc.sessions.RevokeAllForUser(ctx, userId); err != nil {
+		uc.dbLogger.Alerts("ERROR", "Session revocation failed after password reset", gin.H{
+			"error":    err.Error(),
+			"endpoint": "/ResetPassword",
+			"user_id":  userId,
 		})
 	}
 
@@ -876,65 +919,90 @@ func (uc *UserController) ResetPassword(c *gin.Context) {
 
 }
 
+// RefreshTokenHandler exchanges a refresh token for a new access + refresh token pair.
+// The presented token must be the one currently stored (as a hash) for its session; every
+// successful refresh rotates it, so each refresh token works exactly once.
 func (uc *UserController) RefreshTokenHandler(c *gin.Context) {
-	var ctx, cancel = context.WithTimeout(c, 10*time.Second)
+	ctx, cancel := context.WithTimeout(c, 10*time.Second)
 	defer cancel()
 
 	refreshToken, err := c.Cookie("refresh_token")
-
-	if err != nil {
+	if err != nil || refreshToken == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unable to retrieve refresh token from cookie"})
 		return
 	}
 
-	claim, err := utilities.ValidateRefreshToken(refreshToken)
-	if err != nil || claim == nil {
-		uc.dbLogger.Alerts("ERROR", "refresh token validation failed", gin.H{
-			"endpoint": "/RefreshTokenHandler",
-			"error":    err.Error(),
-		})
+	claims, err := utilities.ValidateRefreshToken(refreshToken)
+	if err != nil {
+		clearAuthCookies(c)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired refresh token"})
 		return
 	}
 
-	usercollection := uc.db.Collection("users")
-
+	// Load the user fresh from the database so role/name changes reach the new access token.
 	var user models.User
-	err = usercollection.FindOne(ctx, bson.D{{Key: "user_id", Value: claim.UserId}}).Decode(&user)
-
+	err = uc.db.Collection("users").FindOne(ctx, bson.M{"user_id": claims.UserId}).Decode(&user)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found"})
-		return
-	}
-
-	newToken, newRefreshToken, _ := utilities.GenerateAllTokens(user.Email, user.FirstName, user.LastName, user.Role, user.UserID)
-	err = uc.UpdateAllTokens(user.UserID, newRefreshToken, c)
-	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			_ = uc.sessions.Revoke(ctx, claims.ID, claims.UserId)
+			clearAuthCookies(c)
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found"})
+			return
+		}
+		uc.dbLogger.Alerts("ERROR", "User lookup failed during refresh", gin.H{
+			"endpoint": "/RefreshTokenHandler",
+			"user_id":  claims.UserId,
+			"error":    err.Error(),
+		})
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error updating tokens"})
 		return
 	}
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "access_token",
-		Value:    newToken,
-		Path:     "/",
-		MaxAge:   1800,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
+	newToken, newRefreshToken, err := utilities.GenerateAllTokens(user.Email, user.FirstName, user.LastName, user.Role, user.UserID, claims.ID)
+	if err != nil {
+		uc.dbLogger.Alerts("ERROR", "Token generation failed", gin.H{
+			"endpoint": "/RefreshTokenHandler",
+			"user_id":  user.UserID,
+			"error":    err.Error(),
+		})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error updating tokens"})
+		return
+	}
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "refresh_token",
-		Value:    newRefreshToken,
-		Path:     "/",
-		MaxAge:   24 * 60 * 60,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-	})
+	err = uc.sessions.Rotate(ctx, claims.ID, user.UserID, refreshToken, newRefreshToken)
 
-	c.JSON(http.StatusOK, gin.H{"message": "Tokens refreshed"})
+	switch {
+	case err == nil:
+		setAuthCookies(c, newToken, newRefreshToken)
+		c.JSON(http.StatusOK, gin.H{"message": "Tokens refreshed"})
+
+	case errors.Is(err, services.ErrConcurrentRefresh):
+		// Another tab refreshed this session a moment ago and the browser already has the new
+		// cookies. Nothing new is issued here, so a copied token gains nothing from this path.
+		c.JSON(http.StatusOK, gin.H{"message": "Tokens already refreshed"})
+
+	case errors.Is(err, services.ErrTokenReuse):
+		uc.dbLogger.Alerts("SECURITY", "Refresh token reuse detected, session revoked", gin.H{
+			"endpoint":   "/RefreshTokenHandler",
+			"user_id":    user.UserID,
+			"session_id": claims.ID,
+			"ip":         c.ClientIP(),
+		})
+		clearAuthCookies(c)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Session revoked, please log in again"})
+
+	case errors.Is(err, services.ErrSessionNotFound):
+		clearAuthCookies(c)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Session expired, please log in again"})
+
+	default:
+		uc.dbLogger.Alerts("ERROR", "Session rotation failed", gin.H{
+			"endpoint": "/RefreshTokenHandler",
+			"user_id":  user.UserID,
+			"error":    err.Error(),
+		})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error updating tokens"})
+	}
 }
 
 func (uc *UserController) GetProfile(c *gin.Context) {
@@ -963,37 +1031,6 @@ func (uc *UserController) GetProfile(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, models.UserResponse{
-		Email:           user.Email,
-		UserId:          user.UserID,
-		FirstName:       user.FirstName,
-		LastName:        user.LastName,
-		Role:            user.Role,
-		FavouriteGenres: user.FavouriteGenres,
-	})
+	c.JSON(http.StatusOK, models.NewUserResponse(user))
 
-}
-
-func (uc *UserController) UpdateAllTokens(userid, refreshtoken string, c *gin.Context) error {
-	ctx, cancel := context.WithTimeout(c, 10*time.Second)
-	defer cancel()
-
-	update_at := time.Now()
-
-	updates := bson.M{
-		"$set": bson.M{
-			"refresh_token": refreshtoken,
-			"updated_at":    update_at,
-		},
-	}
-
-	usercollection := uc.db.Collection("users")
-
-	_, err := usercollection.UpdateOne(ctx, bson.M{"user_id": userid}, updates)
-
-	if err != nil {
-		return err
-	}
-
-	return nil
 }

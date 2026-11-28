@@ -100,7 +100,7 @@ func (mc *MovieController) GetMovies(c *gin.Context) {
 		// }
 
 		limit, err := strconv.Atoi(c.DefaultQuery("limit", "10"))
-		if err != nil || limit < 1 {
+		if err != nil || limit < 1 || limit > 50{
 			limit = 10
 		}
 

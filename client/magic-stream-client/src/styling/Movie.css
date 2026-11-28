@@ -1,8 +1,8 @@
 .movie-card-dark {
   border-radius: 12px;
   overflow: hidden;
-  background: #12121a;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.07);
   cursor: pointer;
   transition:
     transform 0.22s,
@@ -34,7 +34,7 @@
   position: relative;
   height: 260px;
   overflow: hidden;
-  background: #0d0d15;
+  background: var(--surface);
 }
 
 .movie-poster-img {
@@ -81,7 +81,7 @@
   left: 10px;
   background: rgba(0, 0, 0, 0.72);
   border: 1px solid rgba(255, 46, 99, 0.45);
-  color: #ff2e63;
+  color: var(--brand-text);
   font-size: 10px;
   font-weight: 700;
   padding: 3px 9px;
@@ -118,7 +118,7 @@
 .movie-like-badge.active {
   background: rgb(0 0 0 / 62%);
   border-color: rgba(255, 46, 99, 0.5);
-  color: #ff2e63;
+  color: var(--brand-text);
 }
 
 .movie-info {
@@ -129,7 +129,7 @@
 .movie-title {
   font-size: 14px;
   font-weight: 600;
-  color: #fff;
+  color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -152,19 +152,19 @@
 .movie-year {
   font-size: 11px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.641);
+  color: rgba(var(--fg-rgb), 0.641);
 }
 
 .movie-meta-dot {
-  color: rgba(255, 255, 255, 0.444);
+  color: rgba(var(--fg-rgb), 0.444);
   font-weight: 700;
   font-size: 14px;
 }
 
 .movie-rating-badge {
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--rating-badge-bg);
   border: 1px solid rgba(251, 191, 36, 0.35);
-  color: #fbbf24;
+  color: var(--tone-gold);
   font-size: 10px;
   font-weight: 700;
   padding: 2px 7px;
@@ -180,7 +180,7 @@
   padding: 7px;
   background: transparent;
   border: 1px solid rgba(0, 212, 255, 0.35);
-  color: #00d4ff;
+  color: var(--tone-cyan);
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;

@@ -71,12 +71,12 @@ const Login = () => {
         const msg = (
           <>
             Please{" "}
-            <Button
-              className="btn btn-warning"
+            <button
+              className="verifyBtn"
               onClick={(e) => handleVerifyonLogin(e, err.response.data.user_id)}
             >
               Verify
-            </Button>{" "}
+            </button>{" "}
             your email first
           </>
         );

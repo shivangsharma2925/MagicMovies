@@ -6,7 +6,7 @@
   max-height: 700px;
   min-height: 480px;
   overflow: hidden;
-  background: #0b0b0f;
+  background: var(--bg);
 }
 
 .hero-backdrop {
@@ -27,20 +27,20 @@
   inset: 0;
   background:
     /* Strong black on left — this is the main fix */
-    linear-gradient(
+    linear-gradient(  
       90deg,
-      #0b0b0f 0%,
-      #0b0b0f 25%,
-      rgba(11, 11, 15, 0.95) 40%,
-      rgba(11, 11, 15, 0.7) 60%,
-      rgba(11, 11, 15, 0.2) 80%,
+      var(--bg) 0%,
+      var(--bg) 25%,
+      rgba(var(--bg-rgb), 0.95) 40%,
+      rgba(var(--bg-rgb), 0.7) 60%,
+      rgba(var(--bg-rgb), 0.2) 80%,
       transparent 100%
     ),
     /* Dark at bottom so dots are readable */
     linear-gradient(
         0deg,
-        rgba(11, 11, 15, 1) 0%,
-        rgba(11, 11, 15, 0.6) 15%,
+        rgba(var(--bg-rgb), 1) 0%,
+        rgba(var(--bg-rgb), 0.6) 15%,
         transparent 40%
       );
 }
@@ -59,7 +59,7 @@
   gap: 6px;
   background: rgba(255, 46, 99, 0.15);
   border: 1px solid rgba(255, 46, 99, 0.35);
-  color: #ff2e63;
+  color: var(--brand-text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -73,15 +73,15 @@
   font-size: 48px !important;
   font-weight: 800 !important;
   line-height: 1.05 !important;
-  color: #fff !important;
+  color: var(--fg) !important;
   margin-bottom: 12px !important;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+  text-shadow: var(--title-shadow);
   letter-spacing: -0.5px !important;
 }
 
 .hero-desc {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--fg-rgb), 0.6);
   line-height: 1.65;
   margin-bottom: 24px !important;
   display: -webkit-box;
@@ -124,9 +124,9 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: rgba(var(--fg-rgb), 0.12);
+  border: 1px solid rgba(var(--fg-rgb), 0.2);
+  color: var(--fg);
   font-size: 17px;
   cursor: pointer;
   display: flex;
@@ -140,8 +140,8 @@
 }
 
 .btn-hero-icon:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(var(--fg-rgb), 0.22);
+  border-color: rgba(var(--fg-rgb), 0.4);
   transform: scale(1.08);
 }
 
@@ -159,7 +159,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(var(--fg-rgb), 0.3);
   border: none;
   cursor: pointer;
   padding: 0;
@@ -179,7 +179,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   z-index: 2;
 }
 
@@ -222,14 +222,14 @@
     background:
       linear-gradient(
         98deg,
-        #0b0b0f 0%,
-        rgba(11, 11, 15, 0.9) 0%,
-        rgba(11, 11, 15, 0.3) 100%
+        var(--bg) 0%,
+        rgba(var(--bg-rgb), 0.9) 0%,
+        rgba(var(--bg-rgb), 0.3) 100%
       ),
       linear-gradient(
         0deg,
-        rgba(11, 11, 15, 1) 0%,
-        rgba(11, 11, 15, 0.5) 20%,
+        rgba(var(--bg-rgb), 1) 0%,
+        rgba(var(--bg-rgb), 0.5) 20%,
         transparent 45%
       );
   }

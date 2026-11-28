@@ -18,6 +18,7 @@ import (
 	dblogger "github.com/shivangsharma2925/MagicMovies/server/MagicStreamMoviesServer/logger"
 	"github.com/shivangsharma2925/MagicMovies/server/MagicStreamMoviesServer/queue"
 	"github.com/shivangsharma2925/MagicMovies/server/MagicStreamMoviesServer/routes"
+	"github.com/shivangsharma2925/MagicMovies/server/MagicStreamMoviesServer/utilities"
 )
 
 func main() {
@@ -36,6 +37,16 @@ func main() {
 	err := godotenv.Load(".env")
 	if err != nil {
 		logger.Warn("No .env file found")
+	}
+
+	// Refuse to start with missing/identical JWT secrets (an empty key would let anyone forge tokens)
+	secretWarnings, err := utilities.CheckJWTSecrets()
+	if err != nil {
+		logger.Error("Invalid JWT configuration", "error", err)
+		os.Exit(1)
+	}
+	for _, w := range secretWarnings {
+		logger.Warn(w)
 	}
 
 	// Load config (env)

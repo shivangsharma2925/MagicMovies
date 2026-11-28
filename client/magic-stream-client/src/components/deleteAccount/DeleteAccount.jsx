@@ -7,14 +7,10 @@ import logo from "../../assets/logo.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useAxiosPrivate from "../../hook/UseAxiosPrivate";
 import axiosConfig from "../../api/axiosConfigwocredential";
-import {
-  faEye,
-  faEyeSlash,
-  faTriangleExclamation,
-  faXmark,
-} from "@fortawesome/free-solid-svg-icons";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import UseAuth from "../../hook/UseAuth";
 import PageTitle from "../../utils/PageTitle";
+import ConfirmDialog from "../common/ConfirmDialog";
 import "../../styling/LoginRegister.css";
 
 const DeleteAccount = () => {
@@ -55,7 +51,7 @@ const DeleteAccount = () => {
       setMessage(res.data.message);
       navigate("/login");
     } catch (error) {
-      setError(error.response.data.error || "Something went wrong, try again.");
+      setError(error.response?.data?.error || "Something went wrong, try again.");
       setShowConfirmation(false);
     } finally {
       setLoading(false);
@@ -76,7 +72,7 @@ const DeleteAccount = () => {
       });
       setMessage(res.data.message);
     } catch (error) {
-      setError(error.response.data.error || "Something went wrong, try again.");
+      setError(error.response?.data?.error || "Something went wrong, try again.");
     } finally {
       setLoading(false);
     }
@@ -166,64 +162,17 @@ const DeleteAccount = () => {
       </Container>
 
       {showConfirmation && (
-        <div
-          className="delete-confirm-overlay"
-          onClick={handleCloseConfirmation}
+        <ConfirmDialog
+          title="Permanently delete your account?"
+          message="This action cannot be undone. Your account, watchlists, saved movies, preferences, and all other associated data will be permanently deleted."
+          confirmLabel="Delete permanently"
+          busyLabel="Deleting..."
+          busy={loading}
+          onConfirm={handleDeleteAccount}
+          onCancel={handleCloseConfirmation}
         >
-          <div
-            className="delete-confirm-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-confirm-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="delete-confirm-close"
-              onClick={handleCloseConfirmation}
-              disabled={loading}
-              aria-label="Close confirmation"
-            >
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-
-            <div className="delete-confirm-icon">
-              <FontAwesomeIcon icon={faTriangleExclamation} />
-            </div>
-
-            <h2 id="delete-confirm-title">Permanently delete your account?</h2>
-
-            <p>
-              This action cannot be undone. Your account, watchlists, saved
-              movies, preferences, and all other associated data will be
-              permanently deleted.
-            </p>
-
-            <div className="delete-confirm-warning">
-              This action is non-recoverable.
-            </div>
-
-            <div className="delete-confirm-actions">
-              <button
-                type="button"
-                className="delete-cancel-button"
-                onClick={handleCloseConfirmation}
-                disabled={loading}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                className="delete-confirm-button"
-                onClick={(e) => handleDeleteAccount(e)}
-                disabled={loading}
-              >
-                {loading ? "Deleting..." : "Delete permanently"}
-              </button>
-            </div>
-          </div>
-        </div>
+          <div className="delete-confirm-warning">This action is non-recoverable.</div>
+        </ConfirmDialog>
       )}
     </>
   );

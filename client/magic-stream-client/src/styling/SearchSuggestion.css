@@ -1,50 +1,29 @@
 /* Search-suggestions-searched Movies related CSS start */
 
-/* ══ SEARCH OVERLAY ══ */
-.nb-search-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 2000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 80px;
-  animation: overlayIn 0.2s ease;
-  backdrop-filter: overlayIn 0.2s ease;
+/* ══ SEARCH DIALOG (shell comes from Dialog.css) ══ */
+.search-dialog .dlg-head {
+  border-bottom: 0;
 }
 
-@keyframes overlayIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.search-dialog-field {
+  position: relative;
 }
 
-.nb-search-content {
-  width: 80vw;
-  max-width: 90vw;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 40px;
+.search-dialog-body {
+  padding-top: 4px;
+  min-height: 260px;
 }
 
 .nb-search-box {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(var(--fg-rgb), 0.08);
+  border: 1px solid rgba(var(--fg-rgb), 0.15);
   border-radius: 12px;
-  padding: 0 16px;
-  width: 80vw;
-  max-width: 90vw;
-  height: 54px;
-  animation: searchIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding: 0 14px;
+  width: 100%;
+  height: 52px;
 }
 
 .recommended-search-wrap {
@@ -52,7 +31,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   border-radius: 12px;
   padding: 0 16px;
   width: 60vw;
@@ -72,35 +51,48 @@
   }
 }
 
-.nb-search-content .search-input-wrapper {
+.search-dialog .search-input-wrapper {
   border-radius: 12px 12px 0 0;
 }
 
 .nb-search-icon {
   font-size: 18px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
   flex-shrink: 0;
 }
 
 .search-field {
   width: 100%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.06);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
   border-radius: 10px !important;
-  color: #fff !important;
+  color: var(--fg) !important;
   font-size: 15px;
   transition:
     border-color 0.2s,
     background 0.2s;
 }
 
-.nb-search-content .search-field {
-  border-radius: 12px !important;
-  height: 43px;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  font-size: 16px !important;
-  padding: 0px 0px 0px 15px !important;
+.search-dialog .search-field {
+  border-radius: 10px !important;
+  height: 40px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 16px !important; /* 16px stops iOS zooming on focus */
+  padding: 0 4px !important;
+}
+
+/* the whole box shows the focus ring, not the bare input inside it */
+.search-dialog .search-field:focus {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.search-dialog .nb-search-box:focus-within {
+  border-color: rgba(0, 212, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(4, 209, 250, 0.25);
 }
 
 .recommended-search-wrap .search-field {
@@ -111,19 +103,19 @@
 
 .search-field:focus {
   border-color: rgba(0, 212, 255, 0.45) !important;
-  background: rgba(255, 255, 255, 0.09) !important;
+  background: rgba(var(--fg-rgb), 0.09) !important;
   box-shadow: 0 0 0 3px rgba(4, 209, 250, 0.362) !important;
   outline: none;
 }
 
 .search-field::placeholder {
-  color: rgba(255, 255, 255, 0.35) !important;
+  color: rgba(var(--fg-rgb), 0.35) !important;
 }
 
 .nb-search-clear {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(var(--fg-rgb), 0.35);
   font-size: 18px;
   cursor: pointer;
   transition: color 0.15s;
@@ -133,13 +125,13 @@
 }
 
 .nb-search-clear:hover {
-  color: #fff;
+  color: var(--fg);
 }
 
 /* ══ SUGGESTIONS OVERLAY ══ */
 .suggestions-dropdown {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
   border-radius: 12px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -147,7 +139,7 @@
   z-index: 9999;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+  scrollbar-color: rgba(var(--fg-rgb), 0.4) transparent;
 }
 
 /* WebKit Fallback (Chrome/Safari) */
@@ -160,19 +152,30 @@
 }
 
 .suggestions-dropdown::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.4); /* Color of the scrollbar handle */
+  background: rgba(var(--fg-rgb), 0.4); /* Color of the scrollbar handle */
   border-radius: 10px; /* Roundness of the handle */
 }
 
 .suggestions-dropdown::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.6); /* Color on hover */
+  background: rgba(var(--fg-rgb), 0.6); /* Color on hover */
 }
 
-.nb-search-content .suggestions-dropdown {
+/* In the dialog the list floats over the results, attached to the input */
+.search-dialog .suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: -1px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(46vh, 380px);
+  background: var(--surface);
+  border-color: rgba(var(--fg-rgb), 0.15);
   border-radius: 0 0 12px 12px;
   border-top: none;
-  margin-top: -1px; /* overlap border */
-  box-shadow: none;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
 .suggestion-item {
@@ -182,7 +185,7 @@
   padding: 10px 14px;
   cursor: pointer;
   transition: background 0.15s;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.04);
   /* Critical — stops the row from shrinking on mobile */
   min-width: 0;
   width: 100%;
@@ -193,8 +196,9 @@
 }
 
 .suggestion-item:hover,
-.suggestion-item:active {
-  background: rgba(255, 255, 255, 0.06);
+.suggestion-item:active,
+.suggestion-item.active {
+  background: rgba(var(--fg-rgb), 0.06);
 }
 
 .suggestion-poster {
@@ -208,7 +212,7 @@
 .suggestion-title {
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(var(--fg-rgb), 0.85);
   /* These three together fix the truncation */
   flex: 1;
   min-width: 0;
@@ -251,7 +255,7 @@
 .sm-divider span {
   font-size: 11px;
   font-weight: 600;
-  color: rgb(255 255 255 / 73%);
+  color: rgba(var(--fg-rgb), 0.73);
   letter-spacing: 0.6px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -260,7 +264,7 @@
 .sm-divider hr {
   flex: 1;
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(var(--fg-rgb), 0.07);
   margin: 0;
   opacity: 1;
 }
@@ -281,8 +285,8 @@
   width: 150px;
   border-radius: 8px;
   overflow: hidden;
-  background: #12121a;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.06);
   cursor: pointer;
   transition:
     transform 0.2s,
@@ -290,14 +294,14 @@
 }
 
 .sm-card:hover {
-  border-color: rgb(255, 255, 255);
+  border-color: var(--fg);
 }
 
 .sm-poster {
   height: 180px;
   overflow: hidden;
   position: relative;
-  background: #0d0d15;
+  background: var(--surface);
 }
 
 .sm-poster img {
@@ -330,8 +334,9 @@
 .sm-play {
   width: 34px;
   height: 34px;
+  color: black;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: white;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -351,7 +356,7 @@
 .sm-title {
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
+  color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -360,13 +365,110 @@
 
 .sm-year {
   font-size: 11px;
-  color: rgb(255 255 255 / 69%);
+  color: rgba(var(--fg-rgb), 0.69);
 }
 
 .sm-empty {
-  color: rgb(255 255 255 / 69%);
+  color: rgba(var(--fg-rgb), 0.69);
   text-align: center;
   padding-top: 2vh;
+}
+
+a.sm-card,
+a.sm-card:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sm-card:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+.sm-skel {
+  height: 232px;
+  cursor: default;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--fg-rgb), 0.05) 25%,
+    rgba(var(--fg-rgb), 0.11) 37%,
+    rgba(var(--fg-rgb), 0.05) 63%
+  );
+  background-size: 400% 100%;
+  animation: sm-shimmer 1.3s ease infinite;
+}
+
+@keyframes sm-shimmer {
+  from { background-position: 100% 50%; }
+  to { background-position: 0 50%; }
+}
+
+/* In the dialog results wrap into a grid instead of one long scrolling row */
+.search-dialog .sm-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  overflow: visible;
+}
+
+.search-dialog .sm-card {
+  width: auto;
+}
+
+.search-dialog .sm-poster {
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+
+.search-dialog .sm-skel {
+  height: auto;
+  aspect-ratio: 2 / 3.6;
+}
+
+.search-dialog-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 44px 16px 36px;
+  text-align: center;
+  color: rgba(var(--fg-rgb), 0.6);
+  font-size: 13px;
+}
+
+.search-dialog-hint p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.search-dialog-hint-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--brand-text);
+  background: color-mix(in srgb, var(--brand-text) 12%, transparent);
+}
+
+@media (max-width: 640px) {
+  .search-dialog-body {
+    min-height: 0;
+  }
+
+  .search-dialog .sm-track {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-skel {
+    animation: none;
+  }
 }
 
 /* Search-suggestions-searched Movies related CSS end */

@@ -1,7 +1,9 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 
 import Header from "./components/navbar/NavBar";
+import AuthHeader from "./components/navbar/AuthHeader";
+import Footer from "./components/footer/Footer";
 import Home from "./components/home/Home";
 import Layout from "./components/Layout";
 import UseAuth from "./hook/UseAuth";
@@ -31,11 +33,25 @@ const AddMovie = lazy(() => import("./components/addMovies/AddMovie"));
 const DeleteAccount = lazy(
   () => import("./components/deleteAccount/DeleteAccount"),
 );
+const ProfileLayout = lazy(() => import("./components/profile/ProfileLayout"));
+const ProfileOverview = lazy(() => import("./components/profile/ProfileOverview"));
+const PersonalInfo = lazy(() => import("./components/profile/PersonalInfo"));
+const MyMovies = lazy(() => import("./components/profile/MyMovies"));
+const Preferences = lazy(() => import("./components/profile/Preferences"));
+const Security = lazy(() => import("./components/profile/Security"));
 
 import "./App.css";
 
+// Pages where the user is completing an account form: slim header + compact footer.
+const AUTH_ROUTES = /^\/(login|register|reset-password|verify-email)(\/|$)/;
+// The trailer player is full-focus: no footer.
+const NO_FOOTER_ROUTES = /^\/stream\//;
+
 function App() {
   const { loading } = UseAuth();
+  const { pathname } = useLocation();
+  const isAuthPage = AUTH_ROUTES.test(pathname);
+  const hideFooter = NO_FOOTER_ROUTES.test(pathname);
 
   if (loading)
     return (
@@ -45,7 +61,7 @@ function App() {
     );
   return (
     <>
-      <Header />
+      {isAuthPage ? <AuthHeader /> : <Header />}
       <Suspense fallback={<Spinner />}>
         <Routes>
           <Route path="/" element={<Layout />}>
@@ -67,10 +83,19 @@ function App() {
               <Route path="stream/:title/:imdb_id" element={<StreamMovie />} />
               <Route path="admin/add-movie" element={<AddMovie />} />
               <Route path="account/delete" element={<DeleteAccount />} />
+              <Route path="profile" element={<ProfileLayout />}>
+                <Route index element={<ProfileOverview />} />
+                <Route path="personal" element={<PersonalInfo />} />
+                <Route path="movies" element={<MyMovies />} />
+                <Route path="movies/:tab" element={<MyMovies />} />
+                <Route path="preferences" element={<Preferences />} />
+                <Route path="security" element={<Security />} />
+              </Route>
             </Route>
           </Route>
         </Routes>
       </Suspense>
+      {!hideFooter && <Footer compact={isAuthPage} />}
     </>
   );
 }

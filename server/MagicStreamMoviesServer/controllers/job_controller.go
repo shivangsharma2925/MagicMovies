@@ -33,6 +33,22 @@ func NewJobController(db *database.MongoDB, dbLogger *dblogger.DBLogger) *JobCon
 }
 
 func (jc *JobController) GetJobs(c *gin.Context) {
+
+	role, err := utilities.GetRolefromContect(c)
+	if err != nil {
+		jc.dbLogger.Alerts("ERROR", "Error in getting role", gin.H{
+			"endpoint": "/GetJobs",
+			"error":    err.Error(),
+		})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Something went wrong"})
+		return
+	}
+
+	if role != "ADMIN" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User must be Admin to access this functionality"})
+		return
+	}
+
 	jobCollection := jc.db.Collection("jobs")
 
 	// Define the aggregation pipeline
@@ -82,6 +98,22 @@ func (jc *JobController) GetJobs(c *gin.Context) {
 }
 
 func (jc *JobController) RetryJob(c *gin.Context) {
+
+	role, err := utilities.GetRolefromContect(c)
+	if err != nil {
+		jc.dbLogger.Alerts("ERROR", "Error in getting role", gin.H{
+			"endpoint": "/GetJobs",
+			"error":    err.Error(),
+		})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Something went wrong"})
+		return
+	}
+
+	if role != "ADMIN" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User must be Admin to access this functionality"})
+		return
+	}
+	
 	imdbID := c.Param("imdb_id")
 
 	jobCollection := jc.db.Collection("jobs")

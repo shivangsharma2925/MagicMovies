@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Theme tokens. Every stylesheet reads colours from these variables, so the
+   whole app switches between dark and light by changing one attribute:
+   <html data-theme="dark|light">. Dark is the default.
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Page and surfaces */
+  --bg: #0b0b0f;
+  --bg-rgb: 11, 11, 15;
+  --page: #0f1014;
+  --page-rgb: 15, 16, 20;
+  --surface: #12121a;
+  --surface-rgb: 18, 18, 26;
+  --surface-2: #1a1a26;
+  --page-glow-1: rgb(255 46 99 / 40%);
+  --page-glow-2: rgb(0 212 255 / 40%);
+
+  /* Foreground: --fg for solid text, --fg-rgb for translucent text, borders and tints */
+  --fg: #ffffff;
+  --fg-rgb: 255, 255, 255;
+
+  /* Inverted (e.g. the white "Watch Trailer" button on dark) */
+  --inverse-bg: #ffffff;
+  --inverse-fg: #101014;
+
+  /* Accent colours used as text. Light theme uses deeper shades for contrast. */
+  --brand-text: #ff2e63;
+  --tone-mint: #19f5a7;
+  --tone-teal: #21e6a0;
+  --tone-green: #4ade80;
+  --tone-gold: #fbbf24;
+  --tone-gold-2: #fcd34d;
+  --tone-cyan: #00d4ff;
+  --tone-pink: #ff6b8a;
+  --tone-pink-2: #ff8aa0;
+  --tone-pink-3: #ffb3c1;
+  --tone-purple: #c084fc;
+  --tone-red: #f87171;
+  --tone-orange: #fb923c;
+  --tone-blue: #60a5fa;
+  --tone-indigo: #a5b4fc;
+  --tone-indigo-2: #6b7fff;
+
+  --success-btn: #2eff7670;
+  --success-btn-hover: #1bff61a1;
+
+  --rating-badge-bg: rgba(0, 0, 0, 0.72);
+
+  --star: #fbbf24;
+  --star-hover: #fcd34d;
+  --star-empty: rgba(255, 255, 255, 0.16);
+
+  --title-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+  --elevation: 0 30px 80px rgba(0, 0, 0, 0.6);
+  --header-bg: rgba(11, 11, 15, 0.72);
+
+  /* --gradient: linear-gradient(  
+      90deg,
+      var(--bg) 0%,
+      var(--bg) 25%,
+      rgba(var(--bg-rgb), 0.95) 40%,
+      rgba(var(--bg-rgb), 0.7) 60%,
+      rgba(var(--bg-rgb), 0.2) 80%,
+      transparent 100%
+    ),
+    linear-gradient(
+        0deg,
+        rgba(var(--bg-rgb), 1) 0%,
+        rgba(var(--bg-rgb), 0.6) 15%,
+        transparent 40%
+      ); */
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f5f9;
+  --bg-rgb: 244, 245, 249;
+  --page: #f7f7fa;
+  --page-rgb: 247, 247, 250;
+  --surface: #ffffff;
+  --surface-rgb: 255, 255, 255;
+  --surface-2: #ffffff;
+  --page-glow-1: rgb(255 46 99 / 12%);
+  --page-glow-2: rgb(0 170 220 / 12%);
+
+  --fg: #14151c;
+  --fg-rgb: 20, 21, 28;
+
+  --inverse-bg: #14151c;
+  --inverse-fg: #ffffff;
+
+  --brand-text: #e0144a;
+  --tone-mint: #047857;
+  --tone-teal: #047857;
+  --tone-green: #15803d;
+  --tone-gold: #b45309;
+  --tone-gold-2: #92400e;
+  --tone-cyan: #0369a1;
+  --tone-pink: #e11d48;
+  --tone-pink-2: #be123c;
+  --tone-pink-3: #9f1239;
+  --tone-purple: #7c3aed;
+  --tone-red: #dc2626;
+  --tone-orange: #c2410c;
+  --tone-blue: #2563eb;
+  --tone-indigo: #4f46e5;
+  --tone-indigo-2: #4f46e5;
+
+  --success-btn: #16a34a;
+  --success-btn-hover: #15803d;
+
+  --rating-badge-bg: rgba(251, 191, 36, 0.14);
+
+  --star: #f59e0b;
+  --star-hover: #fbbf24;
+  --star-empty: rgba(20, 21, 28, 0.14);
+
+  --title-shadow: none;
+  --elevation: 0 24px 60px rgba(20, 21, 28, 0.18);
+  --header-bg: rgba(255, 255, 255, 0.8);
+
+  /* --gradient: linear-gradient(
+                90deg,
+                var(--bg) 0%,
+                var(--bg) 27%,
+                rgba(var(--bg-rgb), 3.95) 27%,
+                rgba(var(--bg-rgb), 0.7) 38%,
+                rgba(var(--bg-rgb), 0.2) 80%,
+                transparent 100%
+              ),
+              linear-gradient(
+                0deg,
+                rgba(var(--bg-rgb), 1) 0%,
+                rgba(var(--bg-rgb), 0.6) 15%,
+                transparent 40%
+              ); */
+}
+
+/* Bootstrap's .text-white is used for plain page text in a few places: follow the theme. */
+:root[data-theme="light"] .text-white {
+  color: var(--fg) !important;
+}
+
+/* Smooth switch between themes (skipped for users who prefer reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-transition,
+  :root.theme-transition * {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease !important;
+  }
+}

@@ -24,18 +24,22 @@ func SetupRoutes(
 	OtpService := services.NewOTPService(redisClient)
 	movieServices := services.NewMovieService(db, dbLogger)
 	jobServices := services.NewJobService(db)
+	sessionService := services.NewSessionService(db)
 
 	// Initialize controllers with dependencies
 	movieController := controllers.NewMovieController(db, dbLogger)
-	userController := controllers.NewUserController(db, dbLogger, OtpService)
+	userController := controllers.NewUserController(db, dbLogger, OtpService, sessionService)
 	jobController := controllers.NewJobController(db, dbLogger)
 	watchListController := controllers.NewWatchListController(db, dbLogger)
+	historyController := controllers.NewHistoryController(db, dbLogger)
+	profileController := controllers.NewProfileController(db, dbLogger, sessionService)
+	reviewController := controllers.NewReviewController(db, dbLogger, services.NewReviewService(db))
 
 	// Worker Server
 	go workers.StartWorkerServer(movieServices, jobServices, redisOpt)
 
 	// Initialize middleware with dependencies
-	authMiddleware := middleware.AuthMiddleware(dbLogger)
+	authMiddleware := middleware.AuthMiddleware(dbLogger, sessionService)
 	ipLimiter := middleware.NewRateLimiter(2, 5)    // public APIs, rate = 2 tokens/sec, burst = 5 req at a same time
 	userLimiter := middleware.NewRateLimiter(5, 10) // private APIs, rate = 5 tokens/sec, burst = 10 req at a same time
 
@@ -44,7 +48,7 @@ func SetupRoutes(
 	// })
 
 	// Special request for Websocket connection
-	router.GET("/ws", websocket.HandleConnections)
+	router.GET("/ws", authMiddleware, websocket.HandleConnections)
 
 	// API versioning
 	api := router.Group("/api/v1")
@@ -64,6 +68,9 @@ func SetupRoutes(
 	api.GET("/movies/suggestions", ipLimiter.IPMiddleware(), movieController.GetSuggestions)
 	api.GET("/movies/heroMovies", ipLimiter.IPMiddleware(), movieController.GetHeroMovies)
 	api.GET("/movie/:imdb_id", ipLimiter.IPMiddleware(), movieController.GetMovie)
+	api.GET("/movie/:imdb_id/reviews", ipLimiter.IPMiddleware(), reviewController.GetMovieReviews)
+	// Profile pictures are public so <img> tags work without cookies; ids are random UUIDs.
+	api.GET("/avatars/:avatar_id", ipLimiter.IPMiddleware(), profileController.GetAvatar)
 	api.GET("/category/:title", ipLimiter.IPMiddleware(), movieController.GetByCategory)
 
 	// Used to know all the active connections with Redis
@@ -78,6 +85,7 @@ func SetupRoutes(
 	protected.Use(userLimiter.UserMiddleware())
 	{
 		protected.GET("/profile/me", userController.GetProfile)
+		protected.POST("/logout-all", userController.LogoutAllHandler)
 		protected.POST("/delete-account", userController.DeleteAccount)
 
 		protected.POST("/addmovie", movieController.AddMovie)
@@ -96,6 +104,23 @@ func SetupRoutes(
 		protected.POST("/watchlists/:watchlist_id/movies", watchListController.AddMovietoWatchList)
 		protected.DELETE("/watchlists/:watchlist_id/movies/:movie_id", watchListController.DeleteMoviefromWatchList)
 		protected.POST("/watchlists/:watchlist_id/movies/:movie_id/watched", watchListController.ToggleWatch)
+
+		protected.GET("/movie/:imdb_id/reviews/me", reviewController.GetMyReview)
+		protected.PUT("/movie/:imdb_id/reviews/me", reviewController.UpsertMyReview)
+		protected.DELETE("/movie/:imdb_id/reviews/me", reviewController.DeleteMyReview)
+
+		protected.GET("/profile/overview", profileController.GetOverview)
+		protected.PATCH("/profile", profileController.UpdateProfile)
+		protected.PATCH("/profile/preferences", profileController.UpdatePreferences)
+		protected.POST("/profile/password", profileController.ChangePassword)
+		protected.POST("/profile/avatar", profileController.UploadAvatar)
+		protected.DELETE("/profile/avatar", profileController.DeleteAvatar)
+		protected.GET("/profile/reviews", profileController.GetMyReviews)
+		protected.GET("/profile/sessions", profileController.GetSessions)
+		protected.DELETE("/profile/sessions/:session_id", profileController.RevokeSession)
+
+		protected.GET("/history", historyController.GetHistory)
+		protected.DELETE("/history/:imdb_id", historyController.RemoveFromHistory)
 
 	}
 }

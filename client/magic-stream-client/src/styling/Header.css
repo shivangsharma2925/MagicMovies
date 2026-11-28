@@ -12,7 +12,7 @@
   background-color: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.06);
   transition:
     background-color 0.25s ease,
     backdrop-filter 0.25s ease,
@@ -21,10 +21,10 @@
 }
 
 .app-navbar.is-scrolled {
-  background-color: rgba(8, 10, 14, 0.78);
+  background-color: rgba(var(--bg-rgb), 0.78);
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border-bottom-color: rgba(255, 255, 255, 0.12);
+  border-bottom-color: rgba(var(--fg-rgb), 0.12);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
@@ -55,7 +55,7 @@
 .nb-brand-name {
   font-size: 25px;
   font-weight: 700;
-  color: #fff;
+  color: var(--fg);
   white-space: nowrap;
 }
 
@@ -79,7 +79,7 @@
   border-radius: 8px;
   font-size: 20px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(var(--fg-rgb), 0.55);
   text-decoration: none;
   transition:
     color 0.2s,
@@ -88,19 +88,20 @@
 }
 
 .nb-link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--fg);
+  background: rgba(var(--fg-rgb), 0.06);
 }
 
 .nb-link.active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.09);
+  color: var(--fg);
+  background: rgba(var(--fg-rgb), 0.09);
 }
 
 .nb-right {
-  width: 15vw;
+  width: auto;
+  min-width: 15vw;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
@@ -112,7 +113,7 @@
   border-radius: 50%;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--fg-rgb), 0.6);
   font-size: 25px;
   cursor: pointer;
   display: flex;
@@ -125,8 +126,8 @@
 
 .nb-icon-btn:hover,
 .nb-icon-btn.active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.09);
+  color: var(--fg);
+  background: rgba(var(--fg-rgb), 0.09);
 }
 
 .nb-avatar-btn {
@@ -162,8 +163,8 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  background: #1a1a26;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
   border-radius: 12px;
   min-width: 200px;
   overflow: hidden;
@@ -187,7 +188,7 @@
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.07);
 }
 
 .nb-dd-avatar {
@@ -207,12 +208,12 @@
 .nb-dd-name {
   font-size: 14px;
   font-weight: 600;
-  color: #fff;
+  color: var(--fg);
 }
 
 .nb-dd-sub {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
   margin-top: 1px;
 }
 
@@ -226,7 +227,7 @@
   gap: 10px;
   padding: 10px 16px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(var(--fg-rgb), 0.65);
   background: transparent;
   border: none;
   width: 100%;
@@ -239,22 +240,22 @@
 }
 
 .nb-dd-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  background: rgba(var(--fg-rgb), 0.06);
+  color: var(--fg);
 }
 
 .nb-dd-item.danger {
-  color: rgba(255, 100, 100, 0.8);
+  color: var(--tone-red);
 }
 
 .nb-dd-item.danger:hover {
   background: rgba(255, 46, 99, 0.1);
-  color: #ff6b8a;
+  color: var(--tone-pink);
 }
 
 .nb-dd-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(var(--fg-rgb), 0.07);
   margin: 4px 0;
 }
 
@@ -262,8 +263,8 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  background: #1a1a26;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
   border-radius: 12px;
   padding: 14px;
   width: 260px;
@@ -274,7 +275,7 @@
 .nb-panel-label {
   font-size: 11px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(var(--fg-rgb), 0.3);
   letter-spacing: 0.6px;
   text-transform: uppercase;
   margin-bottom: 10px !important;
@@ -288,12 +289,12 @@
 
 .nb-genre-chip {
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.05);
+  border: 1px solid rgba(var(--fg-rgb), 0.08);
   border-radius: 8px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(var(--fg-rgb), 0.65);
   cursor: pointer;
   text-align: center;
   font-family: inherit;
@@ -303,13 +304,13 @@
 .nb-genre-chip:hover {
   background: rgba(255, 46, 99, 0.1);
   border-color: rgba(255, 46, 99, 0.3);
-  color: #fff;
+  color: var(--fg);
 }
 
 .nb-genre-chip.selected {
   background: rgba(255, 46, 99, 0.15);
   border-color: rgba(255, 46, 99, 0.45);
-  color: #ff2e63;
+  color: var(--brand-text);
 }
 
 .menu-icon {
@@ -318,7 +319,7 @@
   height: 38px;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--fg-rgb), 0.6);
   font-size: 25px;
   cursor: pointer;
   align-items: center;
@@ -365,7 +366,7 @@
     font-size: 22px;
     border: none;
     font-weight: 500;
-    color: rgb(255, 255, 255);
+    color: var(--fg);
     text-decoration: none;
     transition:
       color 0.2s,
@@ -374,9 +375,9 @@
 
   .menu-btn:hover,
   .menu-btn.active {
-    color: white;
+    color: var(--fg);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.09);
+    background: rgba(var(--fg-rgb), 0.09);
   }
 
   .menu-nb-links {
@@ -388,8 +389,8 @@
     position: absolute;
     top: calc(100% + 10px);
     left: 10px;
-    background: #1a1a26;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-2);
+    border: 1px solid rgba(var(--fg-rgb), 0.1);
     border-radius: 12px;
     min-width: 150px;
     overflow: hidden;
@@ -410,7 +411,7 @@
   }
 
   .nb-right {
-    width: 20vw;
+    min-width: 20vw;
   }
 
   .nb-icon-btn {
@@ -474,3 +475,19 @@
 
 /* =================================================================
 ================================================================= */
+
+/* Profile photo inside the avatar buttons */
+.nb-avatar-btn,
+.nb-dd-avatar {
+  overflow: hidden;
+}
+
+.nb-avatar-img {
+  /* width: 100%; */
+  /* height: 100%; */
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}

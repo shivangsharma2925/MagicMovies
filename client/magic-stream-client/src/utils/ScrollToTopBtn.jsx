@@ -56,7 +56,7 @@ const styles = {
   color: "#fff",
   zIndex: 5001,
   background: "linear-gradient(135deg, #ff2e63, #7928ca)",
-  boxShadow: "0 0 8px rgba(255,255,255,0.5)",
+  boxShadow: "0 0 8px rgba(var(--fg-rgb), 0.35)",
 };
 
 export default ScrollToTopBtn;

@@ -19,12 +19,13 @@ import "../../styling/Category.css";
 
 // Emoji/label map for known category names
 const CATEGORY_META = {
-  Excellent: { label: "Top Rated", color: "#fbbf24" },
-  Good: { label: "Good Picks", color: "rgb(74, 222, 128)" },
-  Okay: { label: "Casual Watch", color: "rgb(96, 165, 250)" },
-  newRelease: { label: "Recently Added", color: "#ec5050df" },
-  Bad: { label: "Category", color: "#ff6b8a" },
-  Terrible: { label: "Category", color: "#ff6b8a" },
+  // colours are theme tokens (styling/theme.css) so they stay readable in light mode
+  Excellent: { label: "Top Rated", color: "var(--tone-gold)" },
+  Good: { label: "Good Picks", color: "var(--tone-green)" },
+  Okay: { label: "Casual Watch", color: "var(--tone-blue)" },
+  newRelease: { label: "Recently Added", color: "var(--tone-red)" },
+  Bad: { label: "Category", color: "var(--tone-pink)" },
+  Terrible: { label: "Category", color: "var(--tone-pink)" },
 };
 
 export default function CategoryMovies() {
@@ -34,7 +35,7 @@ export default function CategoryMovies() {
 
   const meta = CATEGORY_META[title] ?? {
     label: "Category",
-    color: "#f32256da",
+    color: "var(--brand-text)",
   };
 
   const { data: watchLists = [] } = useWatchlists();

@@ -25,6 +25,8 @@ type Movie struct {
 	Tagline         string             `bson:"tagline" json:"tagline"`
 	Runtime         int                `bson:"runtime" json:"runtime"`
 	VoteAvg         float64            `bson:"vote_average" json:"vote_average"`
+	// Aggregate of user reviews; absent until the first user rates the movie.
+	CommunityRating *CommunityRating `bson:"community_rating,omitempty" json:"community_rating,omitempty"`
 }
 
 type Genre struct {

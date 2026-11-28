@@ -164,7 +164,7 @@ func (ms *MovieService) FetchMovieData(imdbID string, ctx context.Context) (*mod
 		ms.DbLogger.Alerts("WARN", "No trailer Info found", map[string]any{
 			"endpoint": "/FetchMovieData",
 			"Imdb_ID":  details.ImdbID,
-			"Tmdb_id":  tmdbID,
+			"title":    details.Title,
 			"error":    errMsg,
 		})
 	}

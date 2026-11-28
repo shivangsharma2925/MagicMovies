@@ -1,8 +1,8 @@
 :root {
-  --text: rgba(255, 255, 255, 0.65);
-  --text-h: #ffffff;
-  --bg: #0b0b0f;
-  --border: #e5e4e7;
+  /* Colours come from styling/theme.css (dark/light). */
+  --text: rgba(var(--fg-rgb), 0.65);
+  --text-h: var(--fg);
+  --border: rgba(var(--fg-rgb), 0.12);
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
@@ -27,31 +27,11 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b0f;
-    --text: rgba(255, 255, 255, 0.65);
-    --text-h: #ffffff;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
 html {
-  background-color: #0b0b0f !important;
+  background-color: var(--bg) !important;
   background-image:
-    radial-gradient(circle at 15% 15%, rgb(255 46 99 / 40%) 0%, transparent 60%), 
-    radial-gradient(circle at 85% 85%, rgb(0 212 255 / 40%) 0%, transparent 60%) !important;
+    radial-gradient(circle at 15% 15%, var(--page-glow-1) 0%, transparent 60%),
+    radial-gradient(circle at 85% 85%, var(--page-glow-2) 0%, transparent 60%) !important;
   background-attachment: scroll;
   min-height: 100%;
 }

@@ -1,6 +1,6 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPlay,
@@ -17,7 +17,16 @@ import AddToWatchlistPicker from "../Watchlist/AddToWatchlistPicker";
 import FormatDuration from "../../hook/UseFormatDurationSEO";
 import PageTitle from "../../utils/PageTitle";
 import { slugify } from "../../utils/SlugifyTitle";
+import UseAuth from "../../hook/UseAuth";
+import { useMyReview } from "../../hook/UseReviews";
+import RatingsPanel from "../review/RatingsPanel";
+import ReviewsSection from "../review/ReviewsSection";
+import ReviewModal from "../review/ReviewModal";
+import EditorialReviewModal from "../review/EditorialReviewModal";
+import Toast from "../review/Toast";
+import { REVIEW_TOASTS } from "../../utils/ratingScale";
 import "../../styling/MovieDetail.css";
+import "../../styling/Reviews.css";
 // import WatchlistPanel from "../Watchlist/AddToWatchlistModal";
 
 const MovieDetails = () => {
@@ -27,6 +36,16 @@ const MovieDetails = () => {
   const [disliked, setDisliked] = useState(false);
   const [showFullOverview, setShowFullOverview] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
+  // null | { startWithDelete: boolean }
+  const [reviewModal, setReviewModal] = useState(null);
+  const [editorialOpen, setEditorialOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const clearToast = useCallback(() => setToast(""), []);
+
+  const location = useLocation();
+  const { auth } = UseAuth();
+  const isAdmin = auth?.role === "ADMIN";
+  const { data: myReview } = useMyReview(imdbId);
 
   const {
     data: movie,
@@ -64,7 +83,7 @@ const MovieDetails = () => {
         style={{
           textAlign: "center",
           padding: "80px",
-          color: "rgba(255,255,255,0.4)",
+          color: "rgba(var(--fg-rgb), 0.4)",
         }}
       >
         Movie not found.
@@ -91,6 +110,18 @@ const MovieDetails = () => {
   const handleWatchlist = () => {
     setShowPicker((p) => !p);
   };
+
+  // Reviewing needs an account: send guests to login and bring them back here afterwards.
+  const openReview = (startWithDelete = false) => {
+    if (!auth) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    setReviewModal({ startWithDelete });
+  };
+
+  const scrollToReviews = () =>
+    document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const title = movie?.title ? `${movie.title} — Magic Stream` : "Magic Stream";
   const description = movie?.overview
@@ -125,6 +156,17 @@ const MovieDetails = () => {
         duration: FormatDuration(movie.runtime),
 
         contentRating: movie.adult ? "Adults Only" : undefined,
+
+        aggregateRating:
+          movie.community_rating?.count > 0
+            ? {
+                "@type": "AggregateRating",
+                ratingValue: movie.community_rating.average,
+                bestRating: 5,
+                worstRating: 1,
+                ratingCount: movie.community_rating.count,
+              }
+            : undefined,
 
         sameAs: `https://www.imdb.com/title/${movie.imdb_id}/`,
 
@@ -189,10 +231,6 @@ const MovieDetails = () => {
         </div>
 
         <div className="md-content">
-          {movie.ranking?.ranking_name && (
-            <div className="md-award">✦ {movie.ranking.ranking_name}</div>
-          )}
-
           {movie.overview && (
             <p
               className={`md-overview ${!showFullOverview ? "md-overview-clamp" : ""}`}
@@ -276,14 +314,45 @@ const MovieDetails = () => {
             />
           )}
 
-          {movie.admin_review && (
-            <div className="md-review-box">
-              <div className="md-review-lbl">Admin Review</div>
-              <div className="md-review-txt">"{movie.admin_review}"</div>
-            </div>
-          )}
+          <RatingsPanel
+            movie={movie}
+            myReview={myReview}
+            isAdmin={isAdmin}
+            onReview={() => openReview()}
+            onEditEditorial={() => setEditorialOpen(true)}
+            onSeeReviews={scrollToReviews}
+          />
         </div>
       </div>
+
+      <ReviewsSection
+        movie={movie}
+        myReview={myReview}
+        onReview={() => openReview()}
+        onDeleteMine={() => openReview(true)}
+      />
+
+      {reviewModal && (
+        <ReviewModal
+          imdbId={movie.imdb_id}
+          title={movie.title}
+          poster={movie.poster_path}
+          year={year}
+          startWithDelete={reviewModal.startWithDelete}
+          onClose={() => setReviewModal(null)}
+          onDone={(kind) => setToast(REVIEW_TOASTS[kind])}
+        />
+      )}
+
+      {editorialOpen && (
+        <EditorialReviewModal
+          movie={movie}
+          onClose={() => setEditorialOpen(false)}
+          onDone={(ranking) => setToast(`✦ Editorial review saved${ranking ? ` · rated ${ranking}` : ""}`)}
+        />
+      )}
+
+      <Toast message={toast} onDone={clearToast} />
     </div>
   );
 };

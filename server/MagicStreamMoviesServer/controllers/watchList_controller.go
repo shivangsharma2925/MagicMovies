@@ -187,9 +187,17 @@ func (wc *WatchListController) RenameWatchLists(c *gin.Context) {
 		return
 	}
 
+	userID, err := utilities.GetUserIdfromContext(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Unauthorized",
+		})
+		return
+	}
+
 	watchlistCollection := wc.db.Collection("watchlist")
 
-	filter := bson.M{"_id": watchListId}
+	filter := bson.M{"_id": watchListId, "user_id": userID}
 	update := bson.M{"$set": bson.M{"name": updatedName}}
 
 	result, err := watchlistCollection.UpdateOne(ctx, filter, update)
@@ -225,9 +233,17 @@ func (wc *WatchListController) DeleteWatchList(c *gin.Context) {
 		return
 	}
 
+	userID, err := utilities.GetUserIdfromContext(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Unauthorized",
+		})
+		return
+	}
+
 	watchlistCollection := wc.db.Collection("watchlist")
 
-	filter := bson.M{"_id": watchListId}
+	filter := bson.M{"_id": watchListId, "user_id": userID}
 
 	result, err := watchlistCollection.DeleteOne(ctx, filter)
 	if err != nil {
@@ -452,6 +468,23 @@ func (wc *WatchListController) ToggleWatch(c *gin.Context) {
 	if result.MatchedCount == 0 {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Watchlist or movie not found"})
 		return
+	}
+
+	// Keep the watch history in sync. The watchlist flag is already saved, so a history
+	// failure is logged but does not fail the request.
+	if *request.Watched {
+		err = recordWatched(ctx, wc.db, userID, watchListId, movieId)
+	} else {
+		err = removeWatchedIfUnwatchedEverywhere(ctx, wc.db, userID, movieId)
+	}
+	if err != nil {
+		wc.dbLogger.Alerts("ERROR", "Error in updating watch history", gin.H{
+			"endpoint":     "/ToggleWatch",
+			"watchlist_id": watchListIdStr,
+			"movie_id":     movieId,
+			"watched":      *request.Watched,
+			"error":        err.Error(),
+		})
 	}
 
 	c.JSON(http.StatusOK, gin.H{

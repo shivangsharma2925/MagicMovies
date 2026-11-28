@@ -14,11 +14,13 @@ import SearchBar from "./SearchBar";
 import { Carousel } from "../movieCarousel/Carousel";
 import MovieCarousel from "../movieCarousel/MovieCarousel";
 import HeroSection from "../heroSection/HeroSection";
+import UseAuth from "../../hook/UseAuth";
 import { Helmet } from "react-helmet-async";
 import logo from "../../assets/logo.png";
 import "../../styling/Home.css";
 
 const Home = () => {
+  const { auth } = UseAuth();
   const [hasNewMovies, setHasNewMovies] = useState(false);
 
   const queryClient = useQueryClient();
@@ -123,9 +125,10 @@ const Home = () => {
   }
 
   // get carousels movies
+  const preferredSection = auth?.preferences?.default_category ?? "";
   const carousels = React.useMemo(() => {
-    return Carousel({ heroMovies });
-  }, [heroMovies]);
+    return Carousel({ heroMovies, preferredSection });
+  }, [heroMovies, preferredSection]);
 
   //for JSON-LD (SEO)
   const HomeStructuredData = {

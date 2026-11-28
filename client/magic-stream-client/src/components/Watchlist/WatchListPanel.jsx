@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -12,6 +12,7 @@ import {
   faChevronDown,
   faCheck,
   faFilm,
+  faStar,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   useWatchlists,
@@ -23,14 +24,18 @@ import {
   useToggleWatched,
 } from "../../hook/UseWatchlists";
 import { slugify } from "../../utils/SlugifyTitle";
+import ReviewModal from "../review/ReviewModal";
+import Toast from "../review/Toast";
+import { REVIEW_TOASTS } from "../../utils/ratingScale";
 import "../../styling/WatchList.css";
+import "../../styling/Reviews.css";
 
 const COLORS = [
-  { bg: "rgba(59,130,246,0.18)", text: "#60a5fa" },
-  { bg: "rgba(34,197,94,0.18)", text: "#4ade80" },
-  { bg: "rgba(234,179,8,0.18)", text: "#fbbf24" },
-  { bg: "rgba(168,85,247,0.18)", text: "#c084fc" },
-  { bg: "rgba(239,68,68,0.18)", text: "#f87171" },
+  { bg: "rgba(59,130,246,0.18)", text: "var(--tone-blue)" },
+  { bg: "rgba(34,197,94,0.18)", text: "var(--tone-green)" },
+  { bg: "rgba(234,179,8,0.18)", text: "var(--tone-gold)" },
+  { bg: "rgba(168,85,247,0.18)", text: "var(--tone-purple)" },
+  { bg: "rgba(239,68,68,0.18)", text: "var(--tone-red)" },
 ];
 
 export default function WatchlistPanel({ movie }) {
@@ -41,6 +46,10 @@ export default function WatchlistPanel({ movie }) {
   const [renameName, setRenameName] = useState("");
   const [deletingId, setDeletingId] = useState(null);
   const [actionError, setActionError] = useState("");
+  // movie being rated from the list: { imdb_id, title, poster, year }
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [toast, setToast] = useState("");
+  const clearToast = useCallback(() => setToast(""), []);
 
   const navigate = useNavigate();
 
@@ -402,6 +411,17 @@ export default function WatchlistPanel({ movie }) {
                                 )}
                               </button>
 
+                              {m.watched && (
+                                <button
+                                  className="wlp-icon-btn rate"
+                                  onClick={() => setReviewTarget(m)}
+                                  aria-label={`Rate & review ${m.title}`}
+                                  title="Rate & review"
+                                >
+                                  <FontAwesomeIcon icon={faStar} />
+                                </button>
+                              )}
+
                               <button
                                 className="wlp-icon-btn warning"
                                 onClick={() => handleRemove(list.id, m.imdb_id)}
@@ -422,6 +442,18 @@ export default function WatchlistPanel({ movie }) {
           );
         })}
       </div>
+
+      {reviewTarget && (
+        <ReviewModal
+          imdbId={reviewTarget.imdb_id}
+          title={reviewTarget.title}
+          poster={reviewTarget.poster}
+          year={reviewTarget.year}
+          onClose={() => setReviewTarget(null)}
+          onDone={(kind) => setToast(REVIEW_TOASTS[kind])}
+        />
+      )}
+      <Toast message={toast} onDone={clearToast} />
     </div>
   );
 }

@@ -1,0 +1,234 @@
+/* Footer and the slim auth-page header. Colours come from theme.css. */
+
+/* ---------- Footer ---------- */
+.ft {
+  margin-top: auto; /* #root is a flex column: keeps the footer at the bottom of short pages */
+  position: relative;
+  z-index: 1;
+  background: rgba(var(--surface-rgb), 0.92);
+  border-top: 1px solid rgba(var(--fg-rgb), 0.08);
+  color: rgba(var(--fg-rgb), 0.62);
+  font-size: 15px;
+}
+
+.ft-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 44px clamp(18px, 5vw, 48px) 24px;
+}
+
+.ft-brand {
+  padding-bottom: 26px;
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.1);
+}
+
+.ft-brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.ft-brand-name:hover {
+  color: var(--fg);
+}
+
+.ft-brand-name svg {
+  font-size: 20px;
+}
+
+.ft-tagline {
+  margin-top: 12px !important;
+  max-width: 560px;
+  line-height: 1.6;
+}
+
+.ft-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 24px;
+  padding: 30px 0;
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.1);
+}
+
+.ft-heading {
+  margin: 0 0 14px !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  color: var(--fg);
+}
+
+.ft-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ft-link {
+  color: rgba(var(--fg-rgb), 0.62);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+a.ft-link:hover {
+  color: var(--fg);
+}
+
+a.ft-link:focus-visible,
+.ft-brand-name:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ft-link-soon {
+  cursor: default;
+}
+
+.ft-bottom {
+  padding-top: 20px;
+  font-size: 13.5px;
+  color: rgba(var(--fg-rgb), 0.5);
+}
+
+/* Compact footer (auth pages) */
+.ft-compact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 16px clamp(18px, 5vw, 48px);
+  font-size: 13.5px;
+  background: transparent;
+}
+
+.ft-compact-links {
+  display: flex;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .ft-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .ft-inner {
+    padding-top: 34px;
+  }
+
+  .ft-compact {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* ---------- Slim header on auth pages ---------- */
+.auth-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 clamp(16px, 4vw, 32px);
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.06);
+}
+
+.auth-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-header-brand:hover {
+  color: var(--fg);
+}
+
+.auth-header-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.auth-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: rgba(var(--fg-rgb), 0.7);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.auth-header-back:hover {
+  background: rgba(var(--fg-rgb), 0.07);
+  color: var(--fg);
+}
+
+.auth-header-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--fg-rgb), 0.12);
+  background: transparent;
+  color: rgba(var(--fg-rgb), 0.75);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.auth-header-icon:hover {
+  background: rgba(var(--fg-rgb), 0.07);
+  color: var(--fg);
+}
+
+.auth-header-back:focus-visible,
+.auth-header-icon:focus-visible,
+.auth-header-brand:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .auth-header-back span {
+    display: none;
+  }
+
+  .auth-header-back {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+}

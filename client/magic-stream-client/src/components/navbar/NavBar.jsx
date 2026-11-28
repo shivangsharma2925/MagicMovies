@@ -9,7 +9,6 @@ import {
   faBars,
   faArrowRightToBracket,
   faPersonCirclePlus,
-  faTrashCan,
   faPlus,
   faArrowRightFromBracket,
   faUser,
@@ -17,30 +16,22 @@ import {
 import UseAuth from "../../hook/UseAuth";
 import axiosConfig from "../../api/axiosConfigwocredential";
 import logo from "../../assets/logo.png";
-import SearchBar from "../home/SearchBar";
-import { useQuery } from "@tanstack/react-query";
-import useDebounce from "../../hook/UseDebounce";
-import { fetchMovieSuggestions, fetchMovies } from "../home/GetMovieServices";
-import SuggestionsDropdown from "../home/SuggestionsDropdown";
-import Spinner from "../../utils/Spinner";
-import SearchedMovies from "../movie/SearchedMovies";
+import SearchDialog from "./SearchDialog";
+// import ThemeToggle from "../../utils/ThemeToggle";
+import { avatarUrl } from "../../hook/UseProfile";
 import "../../styling/Header.css";
-import "../../styling/SearchSuggestion.css";
 
 export default function Header() {
   const { auth, logout } = UseAuth();
   const [genres, setGenres] = useState([]);
   const [genresLoaded, setGenresLoaded] = useState(false); // cached, no extra fetch
   const [searchOpen, setSearchOpen] = useState(false);
-  const [search, setSearch] = useState("");
   const [acctOpen, setAcctOpen] = useState(false);
   const [genreOpen, setGenreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedGenre, setSelectedGenre] = useState(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const inputRef = useRef(null);
   const acctRef = useRef(null);
   const genreRef = useRef(null);
   const menuRef = useRef(null);
@@ -73,33 +64,6 @@ export default function Header() {
     FetchGenres();
   }, [genresLoaded]);
 
-  const debouncedSearch = useDebounce(search, 500);
-
-  const trimmedSearch = debouncedSearch.trim();
-
-  const { data: searchedMovies = [], isLoading } = useQuery({
-    queryKey: ["searchedMovies", trimmedSearch],
-
-    queryFn: () => fetchMovies({ search: trimmedSearch }),
-
-    enabled: trimmedSearch.trim().length >= 2,
-
-    staleTime: 1000 * 60 * 5,
-
-    refetchOnWindowFocus: false,
-  });
-
-  /* fetching suggestions */
-  const { data: suggestions = [] } = useQuery({
-    queryKey: ["movie-suggestions", debouncedSearch],
-
-    queryFn: () => fetchMovieSuggestions(debouncedSearch),
-
-    enabled: debouncedSearch.length >= 2,
-
-    staleTime: 1000 * 60 * 10,
-  });
-
   // Close dropdowns on outside click
   useEffect(() => {
     const handler = (e) => {
@@ -118,13 +82,6 @@ export default function Header() {
     setSearchOpen(true);
     setAcctOpen(false);
     setGenreOpen(false);
-    setTimeout(() => inputRef.current?.focus(), 150);
-  };
-
-  const closeSearch = () => {
-    setSearchOpen(false);
-    setSearch("");
-    setShowSuggestions(false);
   };
 
   const handleGenreClick = (genre) => {
@@ -227,11 +184,14 @@ export default function Header() {
 
         {/* Right icons */}
         <div className="nb-right">
+          {/* <ThemeToggle /> */}
+
           {/* Search */}
           <button
             className="nb-icon-btn"
             onClick={openSearch}
-            aria-label="Search"
+            aria-label="Search movies"
+            aria-haspopup="dialog"
             title="Search movies"
           >
             <FontAwesomeIcon icon={faMagnifyingGlass} />
@@ -282,7 +242,11 @@ export default function Header() {
                 aria-expanded={acctOpen}
                 title="View Profile"
               >
-                {initials}
+                {auth.avatar_id ? (
+                  <img src={avatarUrl(auth.avatar_id)} alt="" className="nb-avatar-img" />
+                ) : (
+                  initials
+                )}
               </button>
             ) : (
               <button
@@ -303,7 +267,13 @@ export default function Header() {
                 {auth ? (
                   <>
                     <div className="nb-dd-header">
-                      <div className="nb-dd-avatar">{initials}</div>
+                      <div className="nb-dd-avatar">
+                        {auth.avatar_id ? (
+                          <img src={avatarUrl(auth.avatar_id)} alt="" className="nb-avatar-img" />
+                        ) : (
+                          initials
+                        )}
+                      </div>
                       <div>
                         <div className="nb-dd-name">
                           {auth.first_name} {auth.last_name}
@@ -341,7 +311,7 @@ export default function Header() {
                         <FontAwesomeIcon icon={faArrowRightFromBracket} />{" "}
                         Logout
                       </button>
-                      <button
+                      {/* <button
                         className="nb-dd-item danger"
                         onClick={() => {
                           navigate("/account/delete");
@@ -349,7 +319,7 @@ export default function Header() {
                         }}
                       >
                         <FontAwesomeIcon icon={faTrashCan} /> Delete Account
-                      </button>
+                      </button> */}
                     </div>
                   </>
                 ) : (
@@ -380,44 +350,8 @@ export default function Header() {
         </div>
       </nav>
 
-      {/* Search overlay — rendered outside navbar so it covers full page */}
-      {searchOpen && (
-        <div
-          className="nb-search-overlay"
-          onClick={(e) => e.target === e.currentTarget && closeSearch()}
-        >
-          <div className="nb-search-content">
-            <SearchBar
-              search={search}
-              setSearch={setSearch}
-              suggestions={suggestions}
-              showSuggestions={showSuggestions}
-              setShowSuggestions={setShowSuggestions}
-              setSearchOpen={setSearchOpen}
-            />
-            {showSuggestions && (
-              <SuggestionsDropdown
-                suggestions={suggestions}
-                onSuggestionClick={(title) => {
-                  setSearch(title);
-                  setShowSuggestions(false);
-                }}
-              />
-            )}
-            {isLoading ? (
-              <Spinner />
-            ) : (
-              <SearchedMovies
-                movies={searchedMovies?.movies}
-                search={trimmedSearch}
-                setSearchOpen={setSearchOpen}
-                setSearch={setSearch}
-                setShowSuggestions={setShowSuggestions}
-              />
-            )}
-          </div>
-        </div>
-      )}
+      {/* Search dialog — rendered in a portal so it covers the full page */}
+      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
     </>
   );
 }

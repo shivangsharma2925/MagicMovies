@@ -4,8 +4,8 @@
 }
 
 .login-card {
-  background: #12121a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.08);
   border-radius: 16px;
   padding: 36px 32px;
   width: 100%;
@@ -15,13 +15,13 @@
 .login-title {
   font-size: 22px !important;
   font-weight: 700 !important;
-  color: #fff !important;
+  color: var(--fg) !important;
   margin-bottom: 6px !important;
 }
 
 .login-subtitle {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
   margin-bottom: 0 !important;
 }
 
@@ -35,62 +35,76 @@
 .login-alert-error {
   background: rgba(255, 46, 99, 0.1);
   border: 1px solid rgba(255, 46, 99, 0.25);
-  color: #ff6b8a;
+  color: var(--tone-pink);
 }
 
 .login-alert-success {
   background: rgba(0, 212, 255, 0.08);
   border: 1px solid rgba(0, 212, 255, 0.2);
-  color: #00d4ff;
+  color: var(--tone-cyan);
 }
 
 .login-field label {
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: rgba(var(--fg-rgb), 0.5) !important;
   letter-spacing: 0.3px;
   margin-bottom: 6px;
 }
 
 .login-input {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(var(--fg-rgb), 0.05) !important;
+  border: 1px solid rgba(var(--fg-rgb), 0.1) !important;
   border-radius: 9px !important;
-  color: #fff !important;
+  color: var(--fg) !important;
   font-size: 14px;
   padding: 10px 14px !important;
 }
 
 .login-input::placeholder {
-  color: rgba(255, 255, 255, 0.25) !important;
+  color: rgba(var(--fg-rgb), 0.25) !important;
 }
 
 .login-input:focus {
   border-color: rgba(0, 212, 255, 0.4) !important;
-  background: rgba(255, 255, 255, 0.07) !important;
+  background: rgba(var(--fg-rgb), 0.07) !important;
   box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.07) !important;
 }
 
 .login-forgot {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.35) !important;
+  color: rgba(var(--fg-rgb), 0.35) !important;
   text-decoration: none !important;
   transition: color 0.2s;
   cursor: pointer;
 }
 
 .login-forgot:hover {
-  color: #00d4ff !important;
+  color: var(--tone-cyan) !important;
 }
 
 .login-forgot-active {
-  color: #00d4ff !important;
+  color: var(--tone-cyan) !important;
   font-weight: 600 !important;
   animation: pulse 1.2s infinite;
 }
 
+.verifyBtn{
+    background: yellow;
+    border-radius: 5px;
+    border: black 1px solid;
+    font-weight: bold;
+    transition: transform 0.2s ease-in-out;
+    transform: scale(1);
+}
+
+.verifyBtn:hover{
+  transition: transform 0.2s ease-in-out;
+  transform: scale(1.1);
+}
+
 .login-btn {
-  background: #2eff7670 !important;
+  background: var(--success-btn) !important;
   border: none !important;
   border-radius: 9px !important;
   font-size: 14px !important;
@@ -103,7 +117,7 @@
 }
 
 .login-btn:hover:not(:disabled) {
-  background: #1bff61a1 !important;
+  background: var(--success-btn-hover) !important;
   box-shadow: 0 0 16px rgb(57 255 46 / 40%) !important;
 }
 
@@ -121,30 +135,30 @@
 .login-divider hr {
   flex: 1;
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(var(--fg-rgb), 0.07);
   margin: 0;
   opacity: 1;
 }
 
 .login-divider span {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(var(--fg-rgb), 0.25);
 }
 
 .login-register-row {
   text-align: center;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
 }
 
 .login-register-row a {
-  color: #00d4ff;
+  color: var(--tone-cyan);
   font-weight: 600;
   text-decoration: none;
 }
 
 .login-register-row p {
-  color: #00d4ff;
+  color: var(--tone-cyan);
   font-weight: 600;
   display: inline-block;
 }
@@ -167,30 +181,20 @@
 }
 
 .genre-select option {
-  background: #1a1a28;
-  color: rgba(255, 255, 255, 0.8);
+  background: var(--surface-2);
+  color: rgba(var(--fg-rgb), 0.8);
   padding: 6px 8px;
   font-size: 13px;
 }
 
 .genre-select option:checked {
   background: rgba(255, 46, 99, 0.25);
-  color: #fff;
-}
-
-.admin-option {
-  background: #1a1a28;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.admin-option:checked {
-  background: rgba(53, 200, 78, 0.5);
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--fg);
 }
 
 .genre-hint {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.3) !important;
+  color: rgba(var(--fg-rgb), 0.3) !important;
   margin-top: 5px;
   display: block;
 }
@@ -219,28 +223,28 @@
   font-size: 22px;
   font-weight: 600;
   font-family: inherit;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--fg);
+  background: rgba(var(--fg-rgb), 0.05);
+  border: 1px solid rgba(var(--fg-rgb), 0.12);
   border-radius: 10px;
   outline: none;
   transition:
     border-color 0.2s,
     background 0.2s,
     box-shadow 0.2s;
-  caret-color: #00d4ff;
+  caret-color: var(--tone-cyan);
 }
 
 .otp-box:focus {
   border-color: rgba(0, 212, 255, 0.5);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.08);
 }
 
 .otp-box-filled {
   border-color: rgb(132 255 46 / 50%);
   background: rgb(67 255 46 / 15%);
-  color: #fff;
+  color: var(--fg);
 }
 
 @keyframes pulse {
@@ -268,11 +272,12 @@
 .delete-account-section {
   background: transparent;
   margin-top: 60px;
+  margin-bottom: 60px;
 }
 
 .delete-account-card {
-  background: #12121a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.08);
   border-radius: 16px;
   padding: 36px 32px;
   width: 100%;
@@ -288,7 +293,7 @@
 
 .delete-account-subtitle {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.703);
+  color: rgba(var(--fg-rgb), 0.703);
   margin-bottom: 0 !important;
 }
 
@@ -302,19 +307,19 @@
 .delete-account-alert-error {
   background: rgba(255, 46, 99, 0.1);
   border: 1px solid rgba(255, 46, 99, 0.25);
-  color: #ff6b8a;
+  color: var(--tone-pink);
 }
 
 .delete-account-alert-success {
   background: rgba(0, 212, 255, 0.08);
   border: 1px solid rgba(0, 212, 255, 0.2);
-  color: #00d4ff;
+  color: var(--tone-cyan);
 }
 
 .delete-account-field label {
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: rgba(var(--fg-rgb), 0.5) !important;
   letter-spacing: 0.3px;
   margin-bottom: 6px;
 }
@@ -325,21 +330,21 @@
 }
 
 .delete-account-input {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(var(--fg-rgb), 0.05) !important;
+  border: 1px solid rgba(var(--fg-rgb), 0.1) !important;
   border-radius: 9px !important;
-  color: #fff !important;
+  color: var(--fg) !important;
   font-size: 14px;
   padding: 10px 44px 10px 14px !important;
 }
 
 .delete-account-input::placeholder {
-  color: rgba(255, 255, 255, 0.25) !important;
+  color: rgba(var(--fg-rgb), 0.25) !important;
 }
 
 .delete-account-input:focus {
   border-color: #ef4444 !important;
-  background: rgba(255, 255, 255, 0.07) !important;
+  background: rgba(var(--fg-rgb), 0.07) !important;
   box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.07) !important;
 }
 
@@ -356,13 +361,13 @@
   padding: 4px;
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: rgba(var(--fg-rgb), 0.5);
   cursor: pointer;
   z-index: 2;
 }
 
 .delete-password-toggle:hover {
-  color: #fff;
+  color: var(--fg);
 }
 
 .delete-password-toggle:focus {
@@ -371,14 +376,14 @@
 
 .delete-account-forgot {
   font-size: 12px;
-  color: #a5b4fc;
+  color: var(--tone-indigo);
   text-decoration: none;
   transition: color 0.2s;
   cursor: pointer;
 }
 
 .delete-account-forgot:hover {
-  color: #00d4ff;
+  color: var(--tone-cyan);
   text-decoration: underline;
 }
 
@@ -405,142 +410,19 @@
   background: #b91c1c;
 }
 
-.delete-confirm-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(6px);
-}
-
-.delete-confirm-modal {
-  position: relative;
-  top: -10%;
-  box-sizing: border-box;
-  width: min(100%, 460px);
-  padding: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 18px;
-  background: #17191f;
-  color: #fff;
-  animation: delete-modal-enter 0.2s ease-out;
-}
-
-@keyframes delete-modal-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.delete-confirm-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  cursor: pointer;
-}
-
-.delete-confirm-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  margin-bottom: 18px;
-  border-radius: 15px;
-  background: rgba(245, 158, 11, 0.14);
-  color: #fbbf24;
-  font-size: 23px;
-}
-
-.delete-confirm-modal h2 {
-  margin: 0 0 12px;
-  font-size: 23px;
-}
-
-.delete-confirm-modal > p {
-  margin: 0;
-  color: #aeb4c0;
-  line-height: 1.6;
-}
-
 .delete-confirm-warning {
-  margin-top: 18px;
+  margin-top: 16px;
   padding: 12px 14px;
   border: 1px solid rgba(245, 158, 11, 0.25);
   border-radius: 10px;
   background: rgba(245, 158, 11, 0.08);
-  color: #fcd34d;
+  color: var(--tone-gold-2);
   font-size: 14px;
-}
-
-.delete-confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 26px;
-}
-
-.delete-cancel-button,
-.delete-confirm-button {
-  padding: 11px 17px;
-  border: none;
-  border-radius: 9px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.delete-cancel-button {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.delete-confirm-button {
-  background: #dc2626;
-  color: #fff;
-}
-
-.delete-confirm-button:hover {
-  background: #b91c1c;
-}
-
-.delete-cancel-button:disabled,
-.delete-confirm-button:disabled,
-.delete-confirm-close:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
 @media (max-width: 480px) {
   .delete-account-section {
     padding: 20px;
-  }
-
-  .delete-confirm-modal {
-    padding: 25px 20px;
-  }
-
-  .delete-confirm-actions {
-    flex-direction: column-reverse;
-  }
-
-  .delete-cancel-button,
-  .delete-confirm-button {
-    width: 100%;
   }
 }
 

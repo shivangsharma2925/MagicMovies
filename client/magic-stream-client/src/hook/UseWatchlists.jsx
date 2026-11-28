@@ -26,7 +26,10 @@ export const useCreateWatchlist = () => {
   const axiosPrivate = useAxiosPrivate();
   return useMutation({
     mutationFn: (name) => axiosPrivate.post("/watchlists", { name }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlists"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["watchlists"] });
+      qc.invalidateQueries({ queryKey: ["profile"] });
+    },
   });
 };
 
@@ -35,7 +38,10 @@ export const useDeleteWatchlist = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id) => axiosPrivate.delete(`/watchlists/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlists"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["watchlists"] });
+      qc.invalidateQueries({ queryKey: ["profile"] });
+    },
   });
 };
 
@@ -45,7 +51,10 @@ export const useRenameWatchlist = () => {
   return useMutation({
     mutationFn: ({ id, name }) =>
       axiosPrivate.post(`/watchlists/${id}`, { name }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlists"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["watchlists"] });
+      qc.invalidateQueries({ queryKey: ["profile"] });
+    },
   });
 };
 
@@ -59,6 +68,14 @@ export const useRenameWatchlist = () => {
 //   });
 // };
 
+// Below is the concept known as 'optimistic update', useful in cases where data can be incorrect temporarily. Gives speed boost in updating the states.
+// how mutation works,
+// 1. usemutation is used to perform an operation that changes data on the server.
+// 2. mutationFn is the function which calls the server api
+// 3. onmutate runs before the mutationfn and can be useful for optimistic updates. Whatever onmutate returns become context for the rest of the callbacks.
+// 4. mutate is just a function which runs the mutationfn. mutateasync also does the same but it returns the promise which you can handle anyway. The object passed to these becomes mutation variables. These variables are passed to onMutate, mutationFn, onSuccess, onError, etc.
+// 5. onsuccess runs when api succeeded. onerror runs when api failed. onsettled always runs just like promise.settled .
+// lifecycle is, mutate/mutateasync(triggering point) --> onmutate --> mutationfn --> onsccess/onerror --> onsettled
 export const useAddToWatchlist = () => {
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
@@ -73,7 +90,7 @@ export const useAddToWatchlist = () => {
     },
 
     onMutate: async ({ listId, movie }) => {
-      //cancel all the ongoing apis
+      //cancel all the ongoing apis so that later coming data dont override the latest data
       await queryClient.cancelQueries({
         queryKey: WATCHLISTS_KEY,
       });
@@ -116,6 +133,7 @@ export const useAddToWatchlist = () => {
         }),
       );
 
+      // this is a return from onmutate which wll become context for subsequent callbacks
       return {
         previousWatchlists,
       };
@@ -126,11 +144,13 @@ export const useAddToWatchlist = () => {
     },
 
     onSettled: () => {
-      // Do not return this promise.
-      // The UI has already updated optimistically.
+      // invalidateQueries returns the promise and the whole mutation lifecycle waits for that promise to be resolved but we dont want that since Ui is updated optimistically
+      // The server data is the source of truth so re-fetch the data even after the optimisitc updates
       void queryClient.invalidateQueries({
         queryKey: WATCHLISTS_KEY,
       });
+      // profile stats, recent rows and watched history depend on watchlists too
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
 };
@@ -191,6 +211,8 @@ export const useRemoveFromWatchlist = () => {
       void queryClient.invalidateQueries({
         queryKey: WATCHLISTS_KEY,
       });
+      // profile stats, recent rows and watched history depend on watchlists too
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
 };
@@ -260,6 +282,8 @@ export const useToggleWatched = () => {
       void queryClient.invalidateQueries({
         queryKey: WATCHLISTS_KEY,
       });
+      // profile stats, recent rows and watched history depend on watchlists too
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
 };

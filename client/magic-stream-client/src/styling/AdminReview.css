@@ -1,6 +1,6 @@
 .review-page-title {
   text-align: center;
-  color: #fff;
+  color: var(--fg);
   font-size: 22px;
   font-weight: 700;
   margin-bottom: 28px;
@@ -8,8 +8,8 @@
 }
 
 .review-panel {
-  background: #12121a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
+  border: 1px solid rgba(var(--fg-rgb), 0.08);
   border-radius: 14px;
   padding: 20px;
 }
@@ -17,22 +17,22 @@
 .review-panel-title {
   font-size: 16px;
   font-weight: 600;
-  color: #fff;
+  color: var(--fg);
   margin-bottom: 16px !important;
 }
 
 .review-form-label {
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.55) !important;
+  color: rgba(var(--fg-rgb), 0.55) !important;
   margin-bottom: 8px;
 }
 
 .review-textarea {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(var(--fg-rgb), 0.05) !important;
+  border: 1px solid rgba(var(--fg-rgb), 0.1) !important;
   border-radius: 10px !important;
-  color: #fff !important;
+  color: var(--fg) !important;
   font-size: 14px;
   line-height: 1.6;
   transition:
@@ -41,12 +41,12 @@
 }
 
 .review-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.25) !important;
+  color: rgba(var(--fg-rgb), 0.25) !important;
 }
 
 .review-textarea:focus {
   border-color: rgba(0, 212, 255, 0.4) !important;
-  background: rgba(255, 255, 255, 0.07) !important;
+  background: rgba(var(--fg-rgb), 0.07) !important;
   box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.07) !important;
 }
 
@@ -78,14 +78,14 @@
 .review-display-label {
   font-size: 11px;
   font-weight: 600;
-  color: #00d4ff;
+  color: var(--tone-cyan);
   letter-spacing: 0.8px;
   text-transform: uppercase;
   margin-bottom: 10px !important;
 }
 
 .review-display-text {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(var(--fg-rgb), 0.75);
   font-size: 14px;
   line-height: 1.7;
   margin: 0 !important;
@@ -113,11 +113,11 @@
 .review-movie-title {
   font-size: 18px;
   font-weight: 700;
-  color: #fff;
+  color: var(--fg);
   margin-bottom: 4px !important;
 }
 
 .review-movie-imdb {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(var(--fg-rgb), 0.35);
 }

@@ -15,8 +15,6 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [adminPassword, setAdminPassword] = useState("");
-  const [isAdmin, setIsAdmin] = useState(false);
   const [favouriteGenres, setFavouriteGenres] = useState([]);
   const [genres, setGenres] = useState([]);
   const [error, setError] = useState(null);
@@ -39,7 +37,6 @@ const Register = () => {
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
-    const role = isAdmin ? "ADMIN" : "USER";
 
     if (password !== confirmPassword) {
       setError("Passwords do not match");
@@ -59,9 +56,7 @@ const Register = () => {
         first_name: firstName,
         last_name: lastName,
         email: email,
-        role: role,
         password: password,
-        adminPassword: adminPassword,
         favourite_genres: favouriteGenres,
       };
       const res = await axiosConfig.post("/register", registerPayLoad);
@@ -76,7 +71,7 @@ const Register = () => {
       setMessage(res?.data?.message);
       setTimeout(() => {
         navigate(`/verify-email/${res.data.user_id}`);
-      }, 4000);
+      }, 3000);
     } catch (err) {
       console.log(err);
       setError(
@@ -189,47 +184,6 @@ const Register = () => {
                 </Form.Control.Feedback>
               </Form.Group>
             </div>
-          </div>
-
-          <div className="row g-3 mb-3">
-            <div className="col-6">
-              <Form.Group className="login-field">
-                <Form.Label>Register as an Admin ?</Form.Label>
-                <Form.Select
-                  className="login-input"
-                  name="isAdmin"
-                  value={isAdmin ? "yes" : "no"}
-                  onChange={(e) => {
-                    setIsAdmin(e.target.value === "yes");
-                    if (e.target.value === "no") {
-                      setAdminPassword("");
-                    }
-                  }}
-                >
-                  <option value="yes" className="admin-option">
-                    Yes
-                  </option>
-                  <option value="no" className="admin-option">
-                    No
-                  </option>
-                </Form.Select>
-              </Form.Group>
-            </div>
-            {isAdmin && (
-              <div className="col-6">
-                <Form.Group className="login-field">
-                  <Form.Label>Admin Password</Form.Label>
-                  <Form.Control
-                    type="password"
-                    placeholder="Admin Password"
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    className="login-input"
-                    required
-                  />
-                </Form.Group>
-              </div>
-            )}
           </div>
 
           <Form.Group className="login-field mb-4">
